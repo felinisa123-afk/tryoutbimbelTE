@@ -2643,6 +2643,8 @@
       activeSession = null;
       saveActiveSession();
       await persistDb('submissions');
+      kirimHasil(namaMurid, nilaiAkhir, ringkasanJawaban);
+
 
       lastResult = { submission, pkg, questions: qs };
       renderResultView();
