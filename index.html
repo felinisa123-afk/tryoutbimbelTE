@@ -13,7 +13,7 @@
 
   <!-- Panel Navigasi Atas -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-amber-500 text-white font-bold flex items-center justify-center shadow">
           TE
@@ -25,7 +25,6 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Indikator Status Sinkronisasi Cloud -->
         <span id="syncStatus" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
           Menghubungkan...
         </span>
@@ -37,12 +36,12 @@
   </header>
 
   <!-- Konten Utama -->
-  <main class="max-w-4xl mx-auto px-4 py-6 w-full flex-1">
+  <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-1">
 
     <!-- 1. HALAMAN LOGIN MURID -->
     <section id="viewLogin" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto mt-6">
       <h2 class="text-xl font-bold text-slate-900 mb-1">Selamat Datang, Murid!</h2>
-      <p class="text-sm text-slate-500 mb-5">Masukkan identitasmu sebelum memulai ujian.</p>
+      <p class="text-sm text-slate-500 mb-5">Masukkan identitas dan kode ujian mata pelajaran.</p>
 
       <div class="space-y-4">
         <div>
@@ -51,9 +50,15 @@
             class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Kelas / Program</label>
-          <input id="inputKelas" type="text" placeholder="Contoh: 9 SMP - TKA Matematika"
+          <label class="block text-sm font-medium text-slate-700 mb-1">Kelas</label>
+          <input id="inputKelas" type="text" placeholder="Contoh: 9 SMP"
             class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Kode Ujian (1 Kode = 1 Mapel)</label>
+          <input id="inputKode" type="text" placeholder="Contoh: MTK9 atau IPA9"
+            class="w-full px-3.5 py-2 border border-slate-300 rounded-lg uppercase font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Kode bawaan: <b>MTK9</b> (Matematika), <b>IPA9</b> (IPA)</p>
         </div>
         <button onclick="mulaiUjian()"
           class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2.5 rounded-lg transition shadow-sm">
@@ -64,13 +69,18 @@
 
     <!-- 2. HALAMAN UJIAN -->
     <section id="viewExam" class="hidden space-y-4">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2 shadow-sm sticky top-16 z-10">
         <div>
-          <p class="text-xs text-slate-500">Murid:</p>
-          <p id="labelNamaMurid" class="font-semibold text-slate-900">-</p>
+          <p class="text-xs text-slate-500">Murid &amp; Mata Pelajaran:</p>
+          <p id="labelNamaMurid" class="font-semibold text-slate-900 text-sm sm:text-base">-</p>
         </div>
-        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3.5 py-1.5 rounded-lg font-mono font-bold text-sm">
-          Sisa Waktu: <span id="timerDisplay">30:00</span>
+        <div class="flex items-center gap-3">
+          <span id="labelProgres" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium">
+            Terjawab: 0/0
+          </span>
+          <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg font-mono font-bold text-sm">
+            <span id="timerDisplay">30:00</span>
+          </div>
         </div>
       </div>
 
@@ -105,44 +115,154 @@
     </section>
 
     <!-- 4. MODAL PANEL ADMIN -->
-    <div id="modalAdmin" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 class="font-bold text-slate-900">Panel Admin — Rekap Nilai Cloud</h3>
-          <button onclick="tutupModalAdmin()" class="text-slate-400 hover:text-slate-600 font-bold text-xl">&times;</button>
+    <div id="modalAdmin" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2 sm:p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <h3 class="font-bold text-slate-900">Panel Admin — Bimbel Tutor Emas</h3>
+          <button onclick="tutupModalAdmin()" class="text-slate-400 hover:text-slate-600 font-bold text-2xl leading-none">&times;</button>
         </div>
 
-        <div id="adminLoginBox" class="p-5 space-y-3">
-          <p class="text-sm text-slate-600">Masukkan kata sandi admin untuk melihat hasil dari semua perangkat:</p>
-          <input id="adminPassInput" type="password" placeholder="Password admin (default: admin123)"
+        <!-- Login Admin (Kode disembunyikan) -->
+        <div id="adminLoginBox" class="p-6 space-y-3 max-w-sm mx-auto w-full my-8">
+          <p class="text-sm text-slate-600">Masukkan kode akses admin:</p>
+          <input id="adminPassInput" type="password" placeholder="Masukkan kode admin"
             class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-700" />
-          <button onclick="masukAdmin()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
-            Buka Rekap
+          <button onclick="masukAdmin()" class="w-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium py-2.5 rounded-lg">
+            Masuk Panel Admin
           </button>
         </div>
 
-        <div id="adminDataBox" class="hidden p-5 overflow-y-auto flex-1 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-500">Data tersinkron real-time dari Firebase Cloud (project: artics-a722b).</span>
-            <button onclick="muatDataAdmin()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-md font-medium">
-              Refresh
+        <!-- Konten Admin -->
+        <div id="adminDataBox" class="hidden flex-1 flex flex-col overflow-hidden">
+          <!-- Tab Navigasi -->
+          <div class="flex border-b border-slate-200 bg-white px-4 gap-2 overflow-x-auto">
+            <button onclick="gantiTabAdmin('rekap')" id="tabBtn-rekap" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-amber-500 text-amber-600 whitespace-nowrap">
+              Rekap Nilai
+            </button>
+            <button onclick="gantiTabAdmin('progres')" id="tabBtn-progres" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+              Progres Live Murid
+            </button>
+            <button onclick="gantiTabAdmin('soal')" id="tabBtn-soal" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+              Kelola &amp; Edit Soal
             </button>
           </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-                <tr>
-                  <th class="px-3 py-2">Nama Murid</th>
-                  <th class="px-3 py-2">Kelas</th>
-                  <th class="px-3 py-2">Skor</th>
-                  <th class="px-3 py-2">Keterangan</th>
-                  <th class="px-3 py-2">Waktu</th>
-                </tr>
-              </thead>
-              <tbody id="adminTableBody" class="divide-y divide-slate-200">
-                <tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Memuat data...</td></tr>
-              </tbody>
-            </table>
+
+          <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+
+            <!-- TAB 1: REKAP NILAI -->
+            <div id="tab-rekap" class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-500">Data tersinkron real-time dari Firebase Cloud (project: artics-a722b).</span>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="w-full text-sm text-left">
+                  <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <tr>
+                      <th class="px-3 py-2">Nama Murid</th>
+                      <th class="px-3 py-2">Kelas</th>
+                      <th class="px-3 py-2">Kode</th>
+                      <th class="px-3 py-2">Skor</th>
+                      <th class="px-3 py-2">Detail</th>
+                      <th class="px-3 py-2">Waktu</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminTableBody" class="divide-y divide-slate-200">
+                    <tr><td colspan="6" class="px-3 py-4 text-center text-slate-400">Memuat data...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: PROGRES LIVE MURID -->
+            <div id="tab-progres" class="hidden space-y-3">
+              <p class="text-xs text-slate-500">Memantau murid yang <b>sedang mengerjakan</b> secara langsung (terupdate otomatis tiap kali murid menjawab soal).</p>
+              <div id="progresContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <p class="text-sm text-slate-400 col-span-2 text-center py-6">Belum ada murid yang sedang mengerjakan.</p>
+              </div>
+            </div>
+
+            <!-- TAB 3: KELOLA & EDIT SOAL -->
+            <div id="tab-soal" class="hidden space-y-5">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 id="formSoalTitle" class="font-bold text-slate-800 text-sm">Tambah Soal Baru</h4>
+                  <button onclick="resetFormSoal()" class="text-xs text-slate-500 hover:text-slate-800 underline">Reset Form</button>
+                </div>
+                <input type="hidden" id="editSoalId" />
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Kode Ujian / Mapel</label>
+                    <input id="soalKode" type="text" placeholder="Contoh: MTK9" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg uppercase font-mono bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Jenis Soal</label>
+                    <select id="soalTipe" onchange="ubahTampilanFormTipe()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white">
+                      <option value="PG">PG (Pilihan Ganda - 1 Jawaban)</option>
+                      <option value="MCMA">MCMA (PG Kompleks - Banyak Jawaban)</option>
+                      <option value="BS">B/S (Benar / Salah per Pernyataan)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Pertanyaan / Pengantar</label>
+                  <textarea id="soalTeks" rows="2" placeholder="Tuliskan pertanyaan..." class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white"></textarea>
+                </div>
+
+                <!-- Area Opsi untuk PG & MCMA -->
+                <div id="areaOpsiPG" class="space-y-2">
+                  <label class="block text-xs font-medium text-slate-600">Opsi Jawaban (A, B, C, D):</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="opsi0" type="text" placeholder="Opsi A" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+                    <input id="opsi1" type="text" placeholder="Opsi B" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+                    <input id="opsi2" type="text" placeholder="Opsi C" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+                    <input id="opsi3" type="text" placeholder="Opsi D" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mt-2 mb-1">
+                      Kunci Jawaban <span id="hintKunciPG">(0=A, 1=B, 2=C, 3=D)</span>
+                    </label>
+                    <input id="soalKunciPG" type="text" placeholder="Untuk PG: 0 | Untuk MCMA: 0,2" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white font-mono" />
+                  </div>
+                </div>
+
+                <!-- Area Opsi untuk B/S -->
+                <div id="areaOpsiBS" class="hidden space-y-2">
+                  <label class="block text-xs font-medium text-slate-600">Pernyataan &amp; Kunci (B = Benar, S = Salah):</label>
+                  <div class="space-y-2">
+                    <div class="flex gap-2">
+                      <input id="bsText0" type="text" placeholder="Pernyataan 1" class="flex-1 px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+                      <select id="bsKey0" class="px-2 py-1.5 text-sm border border-slate-300 rounded-lg bg-white"><option value="true">Benar</option><option value="false">Salah</option></select>
+                    </div>
+                    <div class="flex gap-2">
+                      <input id="bsText1" type="text" placeholder="Pernyataan 2" class="flex-1 px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+                      <select id="bsKey1" class="px-2 py-1.5 text-sm border border-slate-300 rounded-lg bg-white"><option value="true">Benar</option><option value="false">Salah</option></select>
+                    </div>
+                    <div class="flex gap-2">
+                      <input id="bsText2" type="text" placeholder="Pernyataan 3 (opsional)" class="flex-1 px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+                      <select id="bsKey2" class="px-2 py-1.5 text-sm border border-slate-300 rounded-lg bg-white"><option value="true">Benar</option><option value="false">Salah</option></select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex justify-end pt-1">
+                  <button onclick="simpanSoalCloud()" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
+                    Simpan Soal ke Cloud
+                  </button>
+                </div>
+              </div>
+
+              <!-- Daftar Soal di Cloud -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-slate-800 text-sm">Daftar Soal Tersimpan di Cloud</h4>
+                  <input id="filterKodeSoal" oninput="renderDaftarSoalAdmin()" type="text" placeholder="Filter kode (mis: MTK9)" class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg uppercase font-mono" />
+                </div>
+                <div id="daftarSoalAdmin" class="space-y-2"></div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
@@ -168,6 +288,54 @@
 
     let db = null;
     let isCloudReady = false;
+    let allBankSoal = [];
+
+    const defaultSoalList = [
+      {
+        id: "def_mtk1",
+        kode: "MTK9",
+        tipe: "PG",
+        pertanyaan: "Hasil dari (-12) + 8 × 3 - 6 adalah ...",
+        opsi: ["6", "12", "18", "24"],
+        kunci: [0]
+      },
+      {
+        id: "def_mtk2",
+        kode: "MTK9",
+        tipe: "MCMA",
+        pertanyaan: "Manakah di antara bilangan berikut yang merupakan akar dari persamaan x² - 5x + 6 = 0? (Pilih lebih dari satu)",
+        opsi: ["1", "2", "3", "6"],
+        kunci: [1, 2]
+      },
+      {
+        id: "def_mtk3",
+        kode: "MTK9",
+        tipe: "BS",
+        pertanyaan: "Tentukan Benar atau Salah untuk setiap pernyataan aljabar berikut:",
+        pernyataan: [
+          { teks: "Nilai diskriminan dari x² - 4x + 4 = 0 adalah 0.", benar: true },
+          { teks: "Gradien garis y = 3x - 5 adalah -5.", benar: false }
+        ]
+      },
+      {
+        id: "def_ipa1",
+        kode: "IPA9",
+        tipe: "PG",
+        pertanyaan: "Sebuah benda bermassa 2 kg mengalami percepatan 3 m/s². Besar gaya yang bekerja pada benda tersebut adalah ...",
+        opsi: ["5 N", "6 N", "8 N", "12 N"],
+        kunci: [1]
+      },
+      {
+        id: "def_ipa2",
+        kode: "IPA9",
+        tipe: "BS",
+        pertanyaan: "Tentukan Benar atau Salah mengenai Hukum Newton & Tekanan:",
+        pernyataan: [
+          { teks: "Satuan gaya dalam SI adalah Newton (N).", benar: true },
+          { teks: "Semakin luas bidang tekan, semakin besar tekanannya.", benar: false }
+        ]
+      }
+    ];
 
     function initFirebaseIfConfigured() {
       const statusEl = document.getElementById("syncStatus");
@@ -179,85 +347,184 @@
         isCloudReady = true;
         statusEl.textContent = "Cloud Terhubung";
         statusEl.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+        muatBankSoalCloud();
       } catch (err) {
         console.error("Firebase init error:", err);
         isCloudReady = false;
+        allBankSoal = [...defaultSoalList];
         statusEl.textContent = "Cloud Gagal";
         statusEl.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
       }
     }
 
+    function muatBankSoalCloud() {
+      if (!isCloudReady || !db) return;
+      db.collection("bank_soal").onSnapshot((snapshot) => {
+        if (snapshot.empty) {
+          allBankSoal = [...defaultSoalList];
+        } else {
+          allBankSoal = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        }
+        renderDaftarSoalAdmin();
+      }, (err) => {
+        console.error("Gagal load bank soal:", err);
+        allBankSoal = [...defaultSoalList];
+      });
+    }
+
     initFirebaseIfConfigured();
 
     // =========================================================================
-    // 2. BANK SOAL (CONTOH AWAL — SILAKAN TAMBAH SESUAI KEBUTUHAN)
+    // 2. VARIABEL & ALUR UJIAN MURID
     // =========================================================================
-    const bankSoal = [
-      {
-        id: 1,
-        pertanyaan: "Hasil dari (-12) + 8 × 3 - 6 adalah ...",
-        opsi: ["6", "12", "18", "24"],
-        kunci: 0
-      },
-      {
-        id: 2,
-        pertanyaan: "Sebuah benda bermassa 2 kg mengalami percepatan 3 m/s². Besar gaya yang bekerja pada benda tersebut adalah ...",
-        opsi: ["5 N", "6 N", "8 N", "12 N"],
-        kunci: 1
-      },
-      {
-        id: 3,
-        pertanyaan: "Nilai diskriminan (D = b² - 4ac) dari persamaan kuadrat x² - 5x + 6 = 0 adalah ...",
-        opsi: ["1", "5", "25", "49"],
-        kunci: 0
-      }
-    ];
-
-    let currentMurid = { studentName: "", className: "" };
+    let currentMurid = { studentName: "", className: "", kodeUjian: "" };
+    let sessionId = "";
+    let soalUjianAktif = [];
     let jawabanMurid = {};
     let timerInterval = null;
-    let sisaDetik = 30 * 60; // 30 menit
+    let sisaDetik = 30 * 60;
 
-    // =========================================================================
-    // 3. ALUR UJIAN
-    // =========================================================================
     function mulaiUjian() {
       const nama = document.getElementById("inputNama").value.trim();
       const kelas = document.getElementById("inputKelas").value.trim();
-      if (!nama) {
-        alert("Silakan isi nama lengkap terlebih dahulu.");
+      const kode = document.getElementById("inputKode").value.trim().toUpperCase();
+
+      if (!nama || !kode) {
+        alert("Silakan isi Nama Lengkap dan Kode Ujian terlebih dahulu.");
         return;
       }
-      currentMurid = { studentName: nama, className: kelas || "-" };
-      document.getElementById("labelNamaMurid").textContent = `${nama} (${currentMurid.className})`;
 
+      soalUjianAktif = allBankSoal.filter(s => (s.kode || "").toUpperCase() === kode);
+      if (soalUjianAktif.length === 0) {
+        alert(`Kode ujian "${kode}" tidak ditemukan atau belum ada soalnya.`);
+        return;
+      }
+
+      currentMurid = { studentName: nama, className: kelas || "-", kodeUjian: kode };
+      sessionId = `${kode}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      jawabanMurid = {};
+
+      document.getElementById("labelNamaMurid").textContent = `${nama} (${currentMurid.className}) — Kode: ${kode}`;
       document.getElementById("viewLogin").classList.add("hidden");
       document.getElementById("viewExam").classList.remove("hidden");
-      renderSoal();
+
+      renderSoalUjian();
+      updateProgresLive();
       mulaiTimer();
     }
 
-    function renderSoal() {
+    function renderSoalUjian() {
       const container = document.getElementById("soalContainer");
-      container.innerHTML = bankSoal.map((s, idx) => `
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <p class="font-medium text-slate-900 mb-3">${idx + 1}. ${s.pertanyaan}</p>
-          <div class="space-y-2">
-            ${s.opsi.map((opt, optIdx) => `
-              <label class="flex items-center gap-3 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <input type="radio" name="soal_${s.id}" value="${optIdx}"
-                  onchange="simpanJawaban(${s.id}, ${optIdx})"
-                  class="w-4 h-4 text-amber-500 focus:ring-amber-500" />
-                <span class="text-sm text-slate-700">${String.fromCharCode(65 + optIdx)}. ${opt}</span>
-              </label>
-            `).join("")}
+      container.innerHTML = soalUjianAktif.map((s, idx) => {
+        const badgeTipe = s.tipe === "PG"
+          ? `<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded">PG</span>`
+          : s.tipe === "MCMA"
+          ? `<span class="text-[10px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded">MCMA (Pilih &gt;1)</span>`
+          : `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">B/S</span>`;
+
+        let bodyHtml = "";
+        if (s.tipe === "PG") {
+          bodyHtml = `<div class="space-y-2">` + (s.opsi || []).map((opt, optIdx) => `
+            <label class="flex items-center gap-3 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="soal_${s.id}" value="${optIdx}"
+                onchange="simpanPG('${s.id}', ${optIdx})"
+                class="w-4 h-4 text-amber-500 focus:ring-amber-500" />
+              <span class="text-sm text-slate-700">${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+            </label>
+          `).join("") + `</div>`;
+        } else if (s.tipe === "MCMA") {
+          bodyHtml = `<div class="space-y-2">` + (s.opsi || []).map((opt, optIdx) => `
+            <label class="flex items-center gap-3 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" name="soal_${s.id}" value="${optIdx}"
+                onchange="simpanMCMA('${s.id}', ${optIdx}, this.checked)"
+                class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500" />
+              <span class="text-sm text-slate-700">${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+            </label>
+          `).join("") + `</div>`;
+        } else if (s.tipe === "BS") {
+          bodyHtml = `<div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-100 text-xs text-slate-600">
+                <tr>
+                  <th class="px-3 py-2 text-left">Pernyataan</th>
+                  <th class="px-3 py-2 text-center w-20">Benar</th>
+                  <th class="px-3 py-2 text-center w-20">Salah</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${(s.pernyataan || []).map((p, pIdx) => `
+                  <tr>
+                    <td class="px-3 py-2 text-slate-700">${p.teks}</td>
+                    <td class="px-3 py-2 text-center">
+                      <input type="radio" name="bs_${s.id}_${pIdx}" onchange="simpanBS('${s.id}', ${pIdx}, true)" class="w-4 h-4 text-emerald-600" />
+                    </td>
+                    <td class="px-3 py-2 text-center">
+                      <input type="radio" name="bs_${s.id}_${pIdx}" onchange="simpanBS('${s.id}', ${pIdx}, false)" class="w-4 h-4 text-rose-600" />
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        }
+
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-slate-800">${idx + 1}.</span>
+              <div class="flex-1 space-y-1">
+                ${badgeTipe}
+                <p class="font-medium text-slate-900">${s.pertanyaan}</p>
+              </div>
+            </div>
+            ${bodyHtml}
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    function simpanJawaban(soalId, opsiIdx) {
-      jawabanMurid[soalId] = opsiIdx;
+    function simpanPG(soalId, optIdx) {
+      jawabanMurid[soalId] = optIdx;
+      updateProgresLive();
+    }
+
+    function simpanMCMA(soalId, optIdx, isChecked) {
+      if (!Array.isArray(jawabanMurid[soalId])) jawabanMurid[soalId] = [];
+      if (isChecked) {
+        if (!jawabanMurid[soalId].includes(optIdx)) jawabanMurid[soalId].push(optIdx);
+      } else {
+        jawabanMurid[soalId] = jawabanMurid[soalId].filter(v => v !== optIdx);
+      }
+      if (jawabanMurid[soalId].length === 0) delete jawabanMurid[soalId];
+      updateProgresLive();
+    }
+
+    function simpanBS(soalId, pIdx, val) {
+      if (!jawabanMurid[soalId] || typeof jawabanMurid[soalId] !== "object") jawabanMurid[soalId] = {};
+      jawabanMurid[soalId][pIdx] = val;
+      updateProgresLive();
+    }
+
+    function updateProgresLive() {
+      const terjawab = Object.keys(jawabanMurid).length;
+      const total = soalUjianAktif.length;
+      document.getElementById("labelProgres").textContent = `Terjawab: ${terjawab}/${total}`;
+
+      if (isCloudReady && db && sessionId) {
+        const menit = String(Math.floor(sisaDetik / 60)).padStart(2, "0");
+        const detik = String(sisaDetik % 60).padStart(2, "0");
+        db.collection("progres_ujian").doc(sessionId).set({
+          studentName: currentMurid.studentName,
+          className: currentMurid.className,
+          kodeUjian: currentMurid.kodeUjian,
+          terjawab,
+          total,
+          persen: Math.round((terjawab / total) * 100),
+          sisaWaktu: `${menit}:${detik}`,
+          status: "Mengerjakan",
+          updatedAt: new Date().toISOString()
+        }).catch(err => console.warn("Progres sync error:", err));
+      }
     }
 
     function mulaiTimer() {
@@ -280,20 +547,37 @@
     }
 
     function hitungNilai() {
-      let benar = 0;
-      bankSoal.forEach((s) => {
-        if (jawabanMurid[s.id] === s.kunci) benar++;
+      let totalPoin = 0;
+      soalUjianAktif.forEach((s) => {
+        const ans = jawabanMurid[s.id];
+        if (ans === undefined) return;
+
+        if (s.tipe === "PG") {
+          const kunci = Array.isArray(s.kunci) ? s.kunci[0] : s.kunci;
+          if (ans === kunci) totalPoin += 1;
+        } else if (s.tipe === "MCMA") {
+          const kunciArr = [...(s.kunci || [])].sort().join(",");
+          const ansArr = [...(Array.isArray(ans) ? ans : [])].sort().join(",");
+          if (kunciArr === ansArr && kunciArr !== "") totalPoin += 1;
+        } else if (s.tipe === "BS") {
+          const totalP = (s.pernyataan || []).length;
+          if (totalP > 0) {
+            let benarP = 0;
+            s.pernyataan.forEach((p, idx) => {
+              if (ans[idx] === p.benar) benarP++;
+            });
+            totalPoin += benarP / totalP;
+          }
+        }
       });
-      const score = Math.round((benar / bankSoal.length) * 100);
+
+      const score = Math.round((totalPoin / soalUjianAktif.length) * 100);
       return {
         score,
-        details: `Benar ${benar} dari ${bankSoal.length} soal`
+        details: `Poin ${totalPoin.toFixed(1)} dari ${soalUjianAktif.length} soal (${currentMurid.kodeUjian})`
       };
     }
 
-    // =========================================================================
-    // 4. KIRIM HASIL KE FIREBASE CLOUD & GOOGLE SPREADSHEET
-    // =========================================================================
     async function kirimHasil() {
       clearInterval(timerInterval);
       const btnKirim = document.getElementById("btnKirim");
@@ -306,25 +590,30 @@
       const submission = {
         studentName: currentMurid.studentName,
         className: currentMurid.className,
+        kodeUjian: currentMurid.kodeUjian,
         score: graded.score,
         details: graded.details,
         timestamp: new Date().toISOString()
       };
 
       const statusList = [];
-
-      // 1. Kirim ke Firebase Firestore
       if (isCloudReady && db) {
         try {
           await db.collection("hasil_ujian").add(submission);
+          await db.collection("progres_ujian").doc(sessionId).set({
+            status: "Selesai",
+            persen: 100,
+            terjawab: soalUjianAktif.length,
+            total: soalUjianAktif.length,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
           statusList.push("Firebase Cloud ✓");
         } catch (err) {
-          console.error("Gagal kirim ke Firebase:", err);
+          console.error("Gagal kirim Firebase:", err);
           statusList.push("Firebase Gagal");
         }
       }
 
-      // 2. Kirim ke Google Spreadsheet (Apps Script)
       if (SPREADSHEET_SCRIPT_URL) {
         try {
           await fetch(SPREADSHEET_SCRIPT_URL, {
@@ -335,13 +624,12 @@
           });
           statusList.push("Spreadsheet ✓");
         } catch (err) {
-          console.error("Gagal kirim ke Spreadsheet:", err);
+          console.error("Gagal kirim Spreadsheet:", err);
           statusList.push("Spreadsheet Gagal");
         }
       }
 
-      document.getElementById("resultMessage").textContent =
-        "Status simpan: " + (statusList.length ? statusList.join(" | ") : "Belum terhubung");
+      document.getElementById("resultMessage").textContent = "Status simpan: " + statusList.join(" | ");
       document.getElementById("scoreDisplay").textContent = graded.score;
       document.getElementById("detailDisplay").textContent = graded.details;
       document.getElementById("viewExam").classList.add("hidden");
@@ -349,58 +637,218 @@
     }
 
     // =========================================================================
-    // 5. PANEL ADMIN (REAL-TIME CLOUD)
+    // 3. PANEL ADMIN (REKAP, PROGRES LIVE, KELOLA SOAL)
     // =========================================================================
     function bukaModalAdmin() {
       document.getElementById("modalAdmin").classList.remove("hidden");
     }
-
     function tutupModalAdmin() {
       document.getElementById("modalAdmin").classList.add("hidden");
     }
-
     function masukAdmin() {
-      const pass = document.getElementById("adminPassInput").value;
-      if (pass === "admin123") {
+      const pass = document.getElementById("adminPassInput").value.trim();
+      if (pass === "173022") {
         document.getElementById("adminLoginBox").classList.add("hidden");
         document.getElementById("adminDataBox").classList.remove("hidden");
+        document.getElementById("adminPassInput").value = "";
         muatDataAdmin();
+        muatProgresLive();
+        renderDaftarSoalAdmin();
       } else {
-        alert("Password salah!");
+        alert("Kode admin salah!");
       }
+    }
+
+    function gantiTabAdmin(tab) {
+      ["rekap", "progres", "soal"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tab) {
+          btn.className = "tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-amber-500 text-amber-600 whitespace-nowrap";
+        } else {
+          btn.className = "tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap";
+        }
+      });
     }
 
     function muatDataAdmin() {
       const tbody = document.getElementById("adminTableBody");
-      if (!isCloudReady || !db) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-rose-500">Firebase Cloud belum terhubung.</td></tr>`;
+      if (!isCloudReady || !db) return;
+      db.collection("hasil_ujian").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+        if (snapshot.empty) {
+          tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-4 text-center text-slate-400">Belum ada data masuk.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = snapshot.docs.map((doc) => {
+          const d = doc.data();
+          const waktu = d.timestamp ? new Date(d.timestamp).toLocaleString("id-ID") : "-";
+          return `
+            <tr>
+              <td class="px-3 py-2 font-medium text-slate-900">${d.studentName || "-"}</td>
+              <td class="px-3 py-2 text-slate-600">${d.className || "-"}</td>
+              <td class="px-3 py-2 font-mono text-xs font-bold text-slate-700">${d.kodeUjian || "-"}</td>
+              <td class="px-3 py-2 font-bold text-emerald-700">${d.score ?? "-"}</td>
+              <td class="px-3 py-2 text-slate-600 text-xs">${d.details || "-"}</td>
+              <td class="px-3 py-2 text-xs text-slate-500">${waktu}</td>
+            </tr>
+          `;
+        }).join("");
+      });
+    }
+
+    function muatProgresLive() {
+      const container = document.getElementById("progresContainer");
+      if (!isCloudReady || !db) return;
+      db.collection("progres_ujian").orderBy("updatedAt", "desc").onSnapshot((snapshot) => {
+        if (snapshot.empty) {
+          container.innerHTML = `<p class="text-sm text-slate-400 col-span-2 text-center py-6">Belum ada murid yang sedang mengerjakan.</p>`;
+          return;
+        }
+        container.innerHTML = snapshot.docs.map(doc => {
+          const p = doc.data();
+          const badge = p.status === "Selesai"
+            ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Selesai</span>`
+            : `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full animate-pulse">Mengerjakan</span>`;
+          return `
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-white shadow-sm space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-sm text-slate-900">${p.studentName || "-"}</p>
+                  <p class="text-xs text-slate-500">${p.className || "-"} • Kode: <b>${p.kodeUjian || "-"}</b></p>
+                </div>
+                ${badge}
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="bg-amber-500 h-2 rounded-full transition-all" style="width: ${p.persen || 0}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>Terjawab: ${p.terjawab || 0}/${p.total || 0} (${p.persen || 0}%)</span>
+                <span>Sisa: ${p.sisaWaktu || "-"}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      });
+    }
+
+    function ubahTampilanFormTipe() {
+      const tipe = document.getElementById("soalTipe").value;
+      document.getElementById("areaOpsiPG").classList.toggle("hidden", tipe === "BS");
+      document.getElementById("areaOpsiBS").classList.toggle("hidden", tipe !== "BS");
+      document.getElementById("hintKunciPG").textContent = tipe === "MCMA"
+        ? "(Pisahkan koma: misal 0,2 untuk A & C)"
+        : "(0=A, 1=B, 2=C, 3=D)";
+    }
+
+    function resetFormSoal() {
+      document.getElementById("editSoalId").value = "";
+      document.getElementById("formSoalTitle").textContent = "Tambah Soal Baru";
+      document.getElementById("soalKode").value = "";
+      document.getElementById("soalTeks").value = "";
+      document.getElementById("soalTipe").value = "PG";
+      [0,1,2,3].forEach(i => document.getElementById(`opsi${i}`).value = "");
+      document.getElementById("soalKunciPG").value = "";
+      [0,1,2].forEach(i => document.getElementById(`bsText${i}`).value = "");
+      ubahTampilanFormTipe();
+    }
+
+    async function simpanSoalCloud() {
+      if (!isCloudReady || !db) { alert("Firebase belum terhubung."); return; }
+      const editId = document.getElementById("editSoalId").value;
+      const kode = document.getElementById("soalKode").value.trim().toUpperCase();
+      const tipe = document.getElementById("soalTipe").value;
+      const pertanyaan = document.getElementById("soalTeks").value.trim();
+
+      if (!kode || !pertanyaan) {
+        alert("Kode Ujian dan Pertanyaan wajib diisi!");
         return;
       }
 
-      db.collection("hasil_ujian")
-        .orderBy("timestamp", "desc")
-        .onSnapshot((snapshot) => {
-          if (snapshot.empty) {
-            tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Belum ada data masuk.</td></tr>`;
-            return;
-          }
-          tbody.innerHTML = snapshot.docs.map((doc) => {
-            const d = doc.data();
-            const waktu = d.timestamp ? new Date(d.timestamp).toLocaleString("id-ID") : "-";
-            return `
-              <tr>
-                <td class="px-3 py-2 font-medium text-slate-900">${d.studentName || "-"}</td>
-                <td class="px-3 py-2 text-slate-600">${d.className || "-"}</td>
-                <td class="px-3 py-2 font-bold text-emerald-700">${d.score ?? "-"}</td>
-                <td class="px-3 py-2 text-slate-600">${d.details || "-"}</td>
-                <td class="px-3 py-2 text-xs text-slate-500">${waktu}</td>
-              </tr>
-            `;
-          }).join("");
-        }, (err) => {
-          console.error("Error baca Cloud:", err);
-          tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-rose-500">Gagal memuat data dari Cloud.</td></tr>`;
+      const payload = { kode, tipe, pertanyaan, updatedAt: new Date().toISOString() };
+
+      if (tipe === "PG" || tipe === "MCMA") {
+        payload.opsi = [0,1,2,3].map(i => document.getElementById(`opsi${i}`).value.trim()).filter(Boolean);
+        const kunciRaw = document.getElementById("soalKunciPG").value.trim();
+        payload.kunci = kunciRaw.split(",").map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n));
+      } else if (tipe === "BS") {
+        payload.pernyataan = [0,1,2].map(i => ({
+          teks: document.getElementById(`bsText${i}`).value.trim(),
+          benar: document.getElementById(`bsKey${i}`).value === "true"
+        })).filter(p => p.teks !== "");
+      }
+
+      try {
+        if (editId && !editId.startsWith("def_")) {
+          await db.collection("bank_soal").doc(editId).set(payload);
+        } else {
+          await db.collection("bank_soal").add(payload);
+        }
+        alert("Soal berhasil disimpan ke Cloud!");
+        resetFormSoal();
+      } catch (err) {
+        console.error("Gagal simpan soal:", err);
+        alert("Gagal menyimpan soal. Cek aturan Firestore kamu.");
+      }
+    }
+
+    function editSoal(id) {
+      const s = allBankSoal.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById("editSoalId").value = s.id;
+      document.getElementById("formSoalTitle").textContent = "Edit Soal";
+      document.getElementById("soalKode").value = s.kode || "";
+      document.getElementById("soalTipe").value = s.tipe || "PG";
+      document.getElementById("soalTeks").value = s.pertanyaan || "";
+      ubahTampilanFormTipe();
+
+      if (s.tipe === "PG" || s.tipe === "MCMA") {
+        [0,1,2,3].forEach(i => document.getElementById(`opsi${i}`).value = (s.opsi && s.opsi[i]) ? s.opsi[i] : "");
+        document.getElementById("soalKunciPG").value = Array.isArray(s.kunci) ? s.kunci.join(",") : (s.kunci ?? "");
+      } else if (s.tipe === "BS") {
+        [0,1,2].forEach(i => {
+          const p = s.pernyataan && s.pernyataan[i];
+          document.getElementById(`bsText${i}`).value = p ? p.teks : "";
+          document.getElementById(`bsKey${i}`).value = p ? String(p.benar) : "true";
         });
+      }
+      document.getElementById("tab-soal").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function hapusSoal(id) {
+      if (!confirm("Yakin hapus soal ini?")) return;
+      if (id.startsWith("def_")) {
+        alert("Ini soal contoh bawaan. Tambahkan soal baru di atas agar tersimpan permanen di Firestore.");
+        return;
+      }
+      await db.collection("bank_soal").doc(id).delete();
+    }
+
+    function renderDaftarSoalAdmin() {
+      const container = document.getElementById("daftarSoalAdmin");
+      if (!container) return;
+      const filter = (document.getElementById("filterKodeSoal")?.value || "").trim().toUpperCase();
+      const filtered = allBankSoal.filter(s => !filter || (s.kode || "").toUpperCase().includes(filter));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada soal.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((s, idx) => `
+        <div class="border border-slate-200 rounded-lg p-3 bg-white flex items-start justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono font-bold bg-slate-800 text-white px-1.5 py-0.5 rounded">${s.kode}</span>
+              <span class="font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">${s.tipe}</span>
+            </div>
+            <p class="font-medium text-slate-800">${idx + 1}. ${s.pertanyaan}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="editSoal('${s.id}')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded font-medium">Edit</button>
+            <button onclick="hapusSoal('${s.id}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded font-medium">Hapus</button>
+          </div>
+        </div>
+      `).join("");
     }
   </script>
 </body>
