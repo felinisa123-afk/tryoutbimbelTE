@@ -6,6 +6,19 @@
   <title>Ruang Ujian Online — Bimbel Tutor Emas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- MathJax untuk render rumus & lambang matematika/fisika -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <!-- Firebase SDK (Compat Version untuk 1 file HTML) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -21,6 +34,21 @@
     }
     .navy-gradient {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+    .sym-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      transition: all 0.15s;
+    }
+    .sym-btn:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
     }
   </style>
 </head>
@@ -256,8 +284,13 @@
       <div id="tab-rekap" class="space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="font-extrabold text-slate-900 text-lg">Rekap Nilai Murid</h2>
-            <span class="text-xs font-medium text-slate-500">Real-time dari Firebase Cloud</span>
+            <div>
+              <h2 class="font-extrabold text-slate-900 text-lg">Rekap Nilai Murid</h2>
+              <span class="text-xs font-medium text-slate-500">Real-time dari Firebase Cloud</span>
+            </div>
+            <button onclick="hapusSemuaHasil()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+              Hapus Semua Riwayat
+            </button>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-sm text-left">
@@ -270,10 +303,11 @@
                   <th class="px-4 py-3">Skor</th>
                   <th class="px-4 py-3">Detail</th>
                   <th class="px-4 py-3">Waktu</th>
+                  <th class="px-4 py-3 text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody id="adminTableBody" class="divide-y divide-slate-200">
-                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Memuat data...</td></tr>
+                <tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -283,9 +317,14 @@
       <!-- TAB 2: PROGRES LIVE MURID -->
       <div id="tab-progres" class="hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div>
-            <h2 class="font-extrabold text-slate-900 text-lg">Progres Live Pengerjaan Murid</h2>
-            <p class="text-xs text-slate-500">Memantau secara langsung berapa soal yang sudah dijawab murid dan sisa waktunya.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-slate-900 text-lg">Progres Live Pengerjaan Murid</h2>
+              <p class="text-xs text-slate-500">Memantau secara langsung berapa soal yang sudah dijawab murid dan sisa waktunya.</p>
+            </div>
+            <button onclick="hapusSemuaProgres()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+              Bersihkan Semua
+            </button>
           </div>
           <div id="progresContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <p class="text-sm text-slate-400 col-span-full text-center py-10">Belum ada murid yang sedang mengerjakan.</p>
@@ -394,9 +433,37 @@
               </select>
             </div>
 
+            <!-- Toolbar Cepat Rumus & Lambang Matematika/Fisika -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-600">Toolbar Rumus &amp; Lambang (Klik untuk sisipkan)</span>
+                <span class="text-[10px] text-slate-400">Apit rumus dgn <code>$...$</code></span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="sym-btn" onclick="sisipSimbol('$\\frac{a}{b}$')">a/b</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('$\\sqrt{x}$')">√x</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('$x^{2}$')">x²</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('$x_{1}$')">x₁</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('±')">±</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('×')">×</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('÷')">÷</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('≤')">≤</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('≥')">≥</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('≠')">≠</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('π')">π</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('θ')">θ</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('α')">α</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('β')">β</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('Δ')">Δ</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('°')">°</button>
+                <button type="button" class="sym-btn" onclick="sisipSimbol('→')">→</button>
+              </div>
+            </div>
+
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Pertanyaan / Pengantar</label>
-              <textarea id="soalTeks" rows="3" placeholder="Tuliskan pertanyaan di sini..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+              <textarea id="soalTeks" rows="3" oninput="updatePreviewRumus()" placeholder="Contoh: Tentukan nilai dari $\frac{1}{2} + \sqrt{9}$ ..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+              <div id="previewRumusSoal" class="hidden mt-1.5 px-3 py-2 bg-amber-50/60 border border-amber-200 rounded-xl text-xs text-slate-800"></div>
             </div>
 
             <!-- Bagian Insert Gambar -->
@@ -415,7 +482,7 @@
             <!-- Area Opsi untuk PG & MCMA (Klik Langsung Kunci Jawaban) -->
             <div id="areaOpsiPG" class="space-y-2.5">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-bold text-slate-600">Opsi Jawaban:</label>
+                <label class="block text-xs font-bold text-slate-600">Opsi Jawaban (bisa rumus <code>$...$</code>):</label>
                 <span id="hintKunciPG" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Klik huruf kunci jawaban</span>
               </div>
               <div id="opsiListContainer" class="space-y-2"></div>
@@ -436,7 +503,7 @@
 
             <!-- Kolom Pembahasan -->
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Pembahasan Soal (Opsional)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pembahasan Soal (Opsional, bisa rumus <code>$...$</code>)</label>
               <textarea id="soalPembahasan" rows="2" placeholder="Tuliskan langkah penyelesaian atau alasan kunci jawaban..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
             </div>
 
@@ -494,11 +561,50 @@
     let customMapelList = new Set(["MTK9", "IPA9"]);
     let currentGambarData = "";
     let lastGradedResult = null;
+    let lastFocusedInput = null;
     let currentBSRows = [
       { teks: "", benar: true },
       { teks: "", benar: true },
       { teks: "", benar: true }
     ];
+
+    // Rekam input/textarea terakhir yang diklik agar tombol rumus masuk ke tempat yang tepat
+    document.addEventListener("focusin", (e) => {
+      if (e.target.tagName === "TEXTAREA" || (e.target.tagName === "INPUT" && e.target.type === "text")) {
+        lastFocusedInput = e.target;
+      }
+    });
+
+    function sisipSimbol(simbol) {
+      const target = lastFocusedInput || document.getElementById("soalTeks");
+      if (!target) return;
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? target.value.length;
+      const val = target.value;
+      target.value = val.substring(0, start) + simbol + val.substring(end);
+      target.focus();
+      const pos = start + simbol.length;
+      if (target.setSelectionRange) target.setSelectionRange(pos, pos);
+      if (target.id === "soalTeks") updatePreviewRumus();
+    }
+
+    function renderMath(el) {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise(el ? [el] : undefined).catch(err => console.warn("MathJax err:", err));
+      }
+    }
+
+    function updatePreviewRumus() {
+      const txt = document.getElementById("soalTeks").value.trim();
+      const box = document.getElementById("previewRumusSoal");
+      if (!txt || (!txt.includes("$") && !txt.includes("\\("))) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = `<span class="font-bold text-amber-700 mr-1">Preview:</span> ${txt}`;
+      renderMath(box);
+    }
 
     const defaultSoalList = [
       {
@@ -514,10 +620,10 @@
         id: "def_mtk2",
         kode: "MTK9",
         tipe: "MCMA",
-        pertanyaan: "Manakah di antara bilangan berikut yang merupakan akar dari persamaan x² - 5x + 6 = 0? (Pilih lebih dari satu)",
+        pertanyaan: "Manakah di antara bilangan berikut yang merupakan akar dari persamaan $x^2 - 5x + 6 = 0$? (Pilih lebih dari satu)",
         opsi: ["1", "2", "3", "6"],
         kunci: [1, 2],
-        pembahasan: "Faktorkan: (x - 2)(x - 3) = 0, sehingga akarnya adalah x = 2 dan x = 3."
+        pembahasan: "Faktorkan: $(x - 2)(x - 3) = 0$, sehingga akarnya adalah $x = 2$ dan $x = 3$."
       },
       {
         id: "def_mtk3",
@@ -525,20 +631,20 @@
         tipe: "BS",
         pertanyaan: "Tentukan Benar atau Salah untuk setiap pernyataan aljabar berikut:",
         pernyataan: [
-          { teks: "Nilai diskriminan dari x² - 4x + 4 = 0 adalah 0.", benar: true },
-          { teks: "Gradien garis y = 3x - 5 adalah -5.", benar: false },
-          { teks: "Bentuk sederhana dari 2x + 3x adalah 5x.", benar: true }
+          { teks: "Nilai diskriminan dari $x^2 - 4x + 4 = 0$ adalah 0.", benar: true },
+          { teks: "Gradien garis $y = 3x - 5$ adalah -5.", benar: false },
+          { teks: "Bentuk sederhana dari $2x + 3x$ adalah $5x$.", benar: true }
         ],
-        pembahasan: "D = (-4)² - 4(1)(4) = 0 (Benar). Gradien y = mx + c adalah koefisien x yaitu 3, bukan -5 (Salah). 2x + 3x = 5x (Benar)."
+        pembahasan: "$D = (-4)^2 - 4(1)(4) = 0$ (Benar). Gradien $y = mx + c$ adalah koefisien $x$ yaitu 3 (Salah)."
       },
       {
         id: "def_ipa1",
         kode: "IPA9",
         tipe: "PG",
-        pertanyaan: "Sebuah benda bermassa 2 kg mengalami percepatan 3 m/s². Besar gaya yang bekerja pada benda tersebut adalah ...",
+        pertanyaan: "Sebuah benda bermassa $2\\text{ kg}$ mengalami percepatan $3\\text{ m/s}^2$. Besar gaya yang bekerja pada benda tersebut adalah ...",
         opsi: ["5 N", "6 N", "8 N", "12 N"],
         kunci: [1],
-        pembahasan: "F = m × a = 2 kg × 3 m/s² = 6 N."
+        pembahasan: "$F = m \\times a = 2 \\times 3 = 6\\text{ N}$."
       },
       {
         id: "def_ipa2",
@@ -550,7 +656,7 @@
           { teks: "Semakin luas bidang tekan, semakin besar tekanannya.", benar: false },
           { teks: "Tekanan hidrostatis dipengaruhi oleh kedalaman zat cair.", benar: true }
         ],
-        pembahasan: "Satuan gaya adalah Newton (Benar). Tekanan berbanding terbalik dengan luas bidang tekan P = F/A (Salah). P = ρ·g·h dipengaruhi kedalaman (Benar)."
+        pembahasan: "Tekanan berbanding terbalik dengan luas bidang tekan ($P = \\frac{F}{A}$)."
       }
     ];
 
@@ -828,6 +934,7 @@
       document.getElementById("btnKirim").classList.toggle("hidden", !isLast);
 
       renderGridNomor();
+      renderMath(container);
     }
 
     function simpanPG(soalId, optIdx) {
@@ -1000,6 +1107,7 @@
           </div>
         `;
       }).join("");
+      renderMath(listEl);
     }
 
     function shareHasilMuridWA() {
@@ -1099,7 +1207,7 @@
     }
 
     // =========================================================================
-    // 3. PANEL ADMIN FULL PAGE, PENGATURAN MAPEL, HAPUS MAPEL & SHARE WA
+    // 3. PANEL ADMIN FULL PAGE, HAPUS RIWAYAT, RUMUS, HAPUS MAPEL & SHARE WA
     // =========================================================================
     function bukaModalAdmin() {
       document.getElementById("modalAdminLogin").classList.remove("hidden");
@@ -1156,7 +1264,7 @@
       if (!isCloudReady || !db) return;
       db.collection("hasil_ujian").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
         if (snapshot.empty) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data masuk.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Belum ada data masuk.</td></tr>`;
           return;
         }
         tbody.innerHTML = snapshot.docs.map((doc) => {
@@ -1171,10 +1279,37 @@
               <td class="px-4 py-3 font-extrabold text-emerald-700">${d.score ?? "-"}</td>
               <td class="px-4 py-3 text-slate-600 text-xs">${d.details || "-"}</td>
               <td class="px-4 py-3 text-xs text-slate-500">${waktu}</td>
+              <td class="px-4 py-3 text-center">
+                <button onclick="hapusSatuHasil('${doc.id}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg font-bold transition">Hapus</button>
+              </td>
             </tr>
           `;
         }).join("");
       });
+    }
+
+    async function hapusSatuHasil(id) {
+      if (!confirm("Yakin ingin menghapus riwayat nilai peserta ini dari database?")) return;
+      try {
+        await db.collection("hasil_ujian").doc(id).delete();
+      } catch (err) {
+        console.error("Gagal hapus hasil:", err);
+        alert("Gagal menghapus data dari Firebase.");
+      }
+    }
+
+    async function hapusSemuaHasil() {
+      if (!confirm("Yakin ingin MENGHAPUS SEMUA riwayat nilai peserta dari database? Tindakan ini tidak dapat dibatalkan.")) return;
+      try {
+        const snap = await db.collection("hasil_ujian").get();
+        const batch = db.batch();
+        snap.docs.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+        alert("Semua riwayat nilai peserta berhasil dihapus.");
+      } catch (err) {
+        console.error("Gagal hapus semua hasil:", err);
+        alert("Gagal menghapus semua data.");
+      }
     }
 
     function muatProgresLive() {
@@ -1192,12 +1327,15 @@
             : `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full animate-pulse">Mengerjakan</span>`;
           return `
             <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm space-y-2.5">
-              <div class="flex items-center justify-between">
+              <div class="flex items-start justify-between gap-2">
                 <div>
                   <p class="font-bold text-sm text-slate-900">${p.studentName || "-"}</p>
                   <p class="text-xs text-slate-500">${p.schoolName || "-"} • ${p.className || "-"} • Kode: <b>${p.kodeUjian || "-"}</b></p>
                 </div>
-                ${badge}
+                <div class="flex items-center gap-1.5">
+                  ${badge}
+                  <button onclick="hapusSatuProgres('${doc.id}')" title="Hapus" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 px-2 py-0.5 rounded-lg font-bold">&times;</button>
+                </div>
               </div>
               <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                 <div class="gold-gradient h-2.5 rounded-full transition-all" style="width: ${p.persen || 0}%"></div>
@@ -1210,6 +1348,28 @@
           `;
         }).join("");
       });
+    }
+
+    async function hapusSatuProgres(id) {
+      if (!confirm("Hapus catatan progres live peserta ini?")) return;
+      try {
+        await db.collection("progres_ujian").doc(id).delete();
+      } catch (err) {
+        console.error("Gagal hapus progres:", err);
+      }
+    }
+
+    async function hapusSemuaProgres() {
+      if (!confirm("Yakin ingin membersihkan semua catatan progres live peserta?")) return;
+      try {
+        const snap = await db.collection("progres_ujian").get();
+        const batch = db.batch();
+        snap.docs.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+        alert("Semua catatan progres live berhasil dibersihkan.");
+      } catch (err) {
+        console.error("Gagal bersihkan progres:", err);
+      }
     }
 
     function isiFormPengaturanMapel() {
@@ -1567,6 +1727,7 @@
       document.getElementById("soalTeks").value = "";
       document.getElementById("soalPembahasan").value = "";
       document.getElementById("soalTipe").value = "PG";
+      document.getElementById("previewRumusSoal").classList.add("hidden");
       hapusGambarForm();
       document.getElementById("areaOpsiPG").classList.remove("hidden");
       document.getElementById("areaOpsiBS").classList.add("hidden");
@@ -1641,6 +1802,7 @@
       document.getElementById("soalTipe").value = s.tipe || "PG";
       document.getElementById("soalTeks").value = s.pertanyaan || "";
       document.getElementById("soalPembahasan").value = s.pembahasan || "";
+      updatePreviewRumus();
 
       const isBS = s.tipe === "BS";
       document.getElementById("areaOpsiPG").classList.toggle("hidden", isBS);
@@ -1710,6 +1872,7 @@
           <p class="text-sm font-semibold text-slate-800">${s.pertanyaan}</p>
         </div>
       `).join("");
+      renderMath(container);
     }
   </script>
 </body>
