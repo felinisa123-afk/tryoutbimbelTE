@@ -177,15 +177,21 @@
             Jawabanmu telah berhasil dikirim dan tercatat di server. Terima kasih sudah mengerjakan dengan jujur!
           </div>
 
-          <button onclick="location.reload()"
-            class="w-full max-w-xs navy-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl transition shadow-md">
-            Kembali ke Halaman Awal
-          </button>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button onclick="shareHasilMuridWA()"
+              class="w-full sm:w-auto px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-sm">
+              Share Hasil ke WA
+            </button>
+            <button onclick="location.reload()"
+              class="w-full sm:w-auto px-6 navy-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl transition shadow-md text-sm">
+              Kembali ke Halaman Awal
+            </button>
+          </div>
         </div>
       </div>
 
       <div id="resultReviewBox" class="hidden space-y-4">
-        <h3 class="font-extrabold text-slate-900 text-lg px-1">Pembahasan Soal</h3>
+        <h3 class="font-extrabold text-slate-900 text-lg px-1">Pembahasan &amp; Perbandingan Jawaban</h3>
         <div id="resultReviewList" class="space-y-3"></div>
       </div>
     </section>
@@ -496,6 +502,7 @@
     let selectedMapel = "MTK9";
     let customMapelList = new Set(["MTK9", "IPA9"]);
     let currentGambarData = "";
+    let lastGradedResult = null;
 
     const defaultSoalList = [
       {
@@ -883,58 +890,101 @@
       }
     }
 
-    function hitungNilai() {
-      let totalPoin = 0;
-      soalUjianAktif.forEach((s) => {
-        const ans = jawabanMurid[s.id];
-        if (ans === undefined) return;
+    // PENILAIAN KETAT (ALL-OR-NOTHING): HARUS SAMA PERSIS DENGAN KUNCI JAWABAN
+    function isSoalBenar(s, ans) {
+      if (ans === undefined) return false;
+      if (s.tipe === "PG") {
+        const kunci = Array.isArray(s.kunci) ? Number(s.kunci[0]) : Number(s.kunci);
+        return Number(ans) === kunci;
+      } else if (s.tipe === "MCMA") {
+        const kunciArr = [...(s.kunci || [])].map(Number).sort((a, b) => a - b);
+        const ansArr = [...(Array.isArray(ans) ? ans : [])].map(Number).sort((a, b) => a - b);
+        if (kunciArr.length === 0 || kunciArr.length !== ansArr.length) return false;
+        return kunciArr.every((v, i) => v === ansArr[i]);
+      } else if (s.tipe === "BS") {
+        const pernyataan = s.pernyataan || [];
+        if (pernyataan.length === 0 || typeof ans !== "object") return false;
+        return pernyataan.every((p, idx) => ans[idx] === p.benar);
+      }
+      return false;
+    }
 
-        if (s.tipe === "PG") {
-          const kunci = Array.isArray(s.kunci) ? s.kunci[0] : s.kunci;
-          if (ans === kunci) totalPoin += 1;
-        } else if (s.tipe === "MCMA") {
-          const kunciArr = [...(s.kunci || [])].sort().join(",");
-          const ansArr = [...(Array.isArray(ans) ? ans : [])].sort().join(",");
-          if (kunciArr === ansArr && kunciArr !== "") totalPoin += 1;
-        } else if (s.tipe === "BS") {
-          const totalP = (s.pernyataan || []).length;
-          if (totalP > 0) {
-            let benarP = 0;
-            s.pernyataan.forEach((p, idx) => {
-              if (ans[idx] === p.benar) benarP++;
-            });
-            totalPoin += benarP / totalP;
-          }
+    function hitungNilai() {
+      let benarCount = 0;
+      soalUjianAktif.forEach((s) => {
+        if (isSoalBenar(s, jawabanMurid[s.id])) {
+          benarCount += 1;
         }
       });
 
-      const score = Math.round((totalPoin / soalUjianAktif.length) * 100);
+      const score = soalUjianAktif.length > 0 ? Math.round((benarCount / soalUjianAktif.length) * 100) : 0;
       return {
         score,
-        details: `Poin ${totalPoin.toFixed(1)} dari ${soalUjianAktif.length} soal (${currentMurid.kodeUjian})`
+        benarCount,
+        totalSoal: soalUjianAktif.length,
+        details: `Benar ${benarCount} dari ${soalUjianAktif.length} soal (${currentMurid.kodeUjian})`
       };
     }
 
     function renderPembahasan() {
       const listEl = document.getElementById("resultReviewList");
       listEl.innerHTML = soalUjianAktif.map((s, idx) => {
-        let kunciTeks = "";
-        if (s.tipe === "PG" || s.tipe === "MCMA") {
-          const ks = Array.isArray(s.kunci) ? s.kunci : [s.kunci];
-          kunciTeks = ks.map(k => String.fromCharCode(65 + Number(k))).join(", ");
+        const ans = jawabanMurid[s.id];
+        const benar = isSoalBenar(s, ans);
+
+        let kunciTeks = "-";
+        let jawabTeks = "Tidak dijawab";
+
+        if (s.tipe === "PG") {
+          const k = Array.isArray(s.kunci) ? Number(s.kunci[0]) : Number(s.kunci);
+          kunciTeks = `${String.fromCharCode(65 + k)}${s.opsi && s.opsi[k] ? ` (${s.opsi[k]})` : ""}`;
+          if (ans !== undefined) {
+            const a = Number(ans);
+            jawabTeks = `${String.fromCharCode(65 + a)}${s.opsi && s.opsi[a] ? ` (${s.opsi[a]})` : ""}`;
+          }
+        } else if (s.tipe === "MCMA") {
+          const ks = [...(s.kunci || [])].map(Number).sort((a, b) => a - b);
+          kunciTeks = ks.length > 0 ? ks.map(k => String.fromCharCode(65 + k)).join(", ") : "-";
+          if (Array.isArray(ans) && ans.length > 0) {
+            const as = [...ans].map(Number).sort((a, b) => a - b);
+            jawabTeks = as.map(a => String.fromCharCode(65 + a)).join(", ");
+          }
         } else if (s.tipe === "BS") {
           kunciTeks = (s.pernyataan || []).map((p, i) => `${i + 1}: ${p.benar ? 'Benar' : 'Salah'}`).join(" | ");
+          if (ans && typeof ans === "object") {
+            jawabTeks = (s.pernyataan || []).map((p, i) => {
+              const v = ans[i];
+              return `${i + 1}: ${v === true ? 'Benar' : v === false ? 'Salah' : 'Kosong'}`;
+            }).join(" | ");
+          }
         }
+
+        const statusBadge = benar
+          ? `<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">✓ Benar</span>`
+          : `<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">✗ Salah</span>`;
+
+        const boxJawabClass = benar
+          ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+          : "bg-rose-50 border-rose-200 text-rose-900";
+
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-left space-y-2.5">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg navy-gradient text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
-              <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${s.tipe}</span>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg navy-gradient text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${s.tipe}</span>
+              </div>
+              ${statusBadge}
             </div>
             ${s.gambar ? `<img src="${s.gambar}" class="max-h-40 rounded-lg border border-slate-200 bg-slate-50 object-contain" />` : ''}
             <p class="font-semibold text-slate-900 text-sm">${s.pertanyaan}</p>
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-xs text-emerald-900">
-              <b>Kunci Jawaban:</b> ${kunciTeks || "-"}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="border rounded-xl px-3.5 py-2 ${boxJawabClass}">
+                <b>Jawaban Kamu:</b><br>${jawabTeks}
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-emerald-900">
+                <b>Kunci Jawaban:</b><br>${kunciTeks}
+              </div>
             </div>
             ${s.pembahasan ? `<div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
               <b>Pembahasan:</b><br>${s.pembahasan}
@@ -942,6 +992,29 @@
           </div>
         `;
       }).join("");
+    }
+
+    function shareHasilMuridWA() {
+      const mode = activeMapelConfig.modeHasil || "both";
+      const showScore = (mode === "both" || mode === "score");
+      const judul = activeMapelConfig.judulTryout || `TRYOUT ${currentMurid.kodeUjian}`;
+
+      const baris = [
+        "Halo! Saya sudah menyelesaikan ujian di *Bimbel Tutor Emas*:",
+        "",
+        `• Nama: *${currentMurid.studentName}*`,
+        `• Asal Sekolah: ${currentMurid.schoolName}`,
+        `• Kelas: ${currentMurid.className}`,
+        `• Ujian: ${judul} (${currentMurid.kodeUjian})`
+      ];
+
+      if (showScore && lastGradedResult) {
+        baris.push(`• Skor Akhir: *${lastGradedResult.score}* (${lastGradedResult.benarCount}/${lastGradedResult.totalSoal} benar)`);
+      }
+
+      baris.push("", `— @bimbel_tutoremas\n${LINK_TRYOUT}`);
+      const url = `https://wa.me/?text=${encodeURIComponent(baris.join("\n"))}`;
+      window.open(url, "_blank");
     }
 
     async function kirimHasil() {
@@ -953,6 +1026,7 @@
       }
 
       const graded = hitungNilai();
+      lastGradedResult = graded;
       const submission = {
         studentName: currentMurid.studentName,
         schoolName: currentMurid.schoolName,
@@ -1160,7 +1234,6 @@
       }
     }
 
-    // Pembuat Format Pesan Share WhatsApp
     function buatPesanShare() {
       const judul = (document.getElementById("setJudulTryout").value.trim() || `TRYOUT ${selectedMapel}`).toUpperCase();
       const mapel = document.getElementById("setNamaMapel").value.trim() || selectedMapel;
