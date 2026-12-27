@@ -301,7 +301,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-extrabold text-slate-900 text-lg">Bank Soal per Mata Pelajaran</h2>
-              <p class="text-xs text-slate-500">Pilih mata pelajaran untuk mengatur jadwal, durasi, share WhatsApp, serta menambah/mengedit soal.</p>
+              <p class="text-xs text-slate-500">Pilih mata pelajaran untuk mengatur jadwal, durasi, share WhatsApp, menghapus mapel, serta menambah/mengedit soal.</p>
             </div>
             <div class="flex gap-2">
               <input id="inputMapelBaru" type="text" placeholder="Kode baru (mis: MATEGLP)" class="px-3 py-2 text-xs border border-slate-300 rounded-xl uppercase font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -314,7 +314,7 @@
           <div id="listMapelCards" class="flex flex-wrap gap-2.5"></div>
         </div>
 
-        <!-- 3B. PENGATURAN WAKTU, JADWAL, HASIL & SHARE WA -->
+        <!-- 3B. PENGATURAN WAKTU, JADWAL, HASIL, HAPUS MAPEL & SHARE WA -->
         <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -322,6 +322,9 @@
               <p class="text-[11px] text-slate-500">Atur judul, mata pelajaran, durasi, jadwal buka/tutup, tampilan hasil, lalu bagikan langsung ke WhatsApp.</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button onclick="hapusMapelTerpilih()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                Hapus Mapel
+              </button>
               <button onclick="salinPesanShare()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
                 Salin Teks
               </button>
@@ -409,40 +412,26 @@
               </div>
             </div>
 
-            <!-- Area Opsi untuk PG & MCMA -->
-            <div id="areaOpsiPG" class="space-y-2">
-              <label class="block text-xs font-bold text-slate-600">Opsi Jawaban (A, B, C, D):</label>
-              <div class="space-y-2">
-                <input id="opsi0" type="text" placeholder="Opsi A" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white" />
-                <input id="opsi1" type="text" placeholder="Opsi B" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white" />
-                <input id="opsi2" type="text" placeholder="Opsi C" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white" />
-                <input id="opsi3" type="text" placeholder="Opsi D" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white" />
+            <!-- Area Opsi untuk PG & MCMA (Klik Langsung Kunci Jawaban) -->
+            <div id="areaOpsiPG" class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold text-slate-600">Opsi Jawaban:</label>
+                <span id="hintKunciPG" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Klik huruf kunci jawaban</span>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mt-2 mb-1">
-                  Kunci Jawaban <span id="hintKunciPG" class="font-normal text-slate-500">(0=A, 1=B, 2=C, 3=D)</span>
-                </label>
-                <input id="soalKunciPG" type="text" placeholder="Untuk PG: 0 | Untuk MCMA: 0,2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white font-mono" />
-              </div>
+              <div id="opsiListContainer" class="space-y-2"></div>
             </div>
 
-            <!-- Area Opsi untuk B/S -->
-            <div id="areaOpsiBS" class="hidden space-y-2">
-              <label class="block text-xs font-bold text-slate-600">Pernyataan &amp; Kunci (B = Benar, S = Salah):</label>
-              <div class="space-y-2">
-                <div class="flex gap-2">
-                  <input id="bsText0" type="text" placeholder="Pernyataan 1" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50" />
-                  <select id="bsKey0" class="px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white font-bold"><option value="true">Benar</option><option value="false">Salah</option></select>
-                </div>
-                <div class="flex gap-2">
-                  <input id="bsText1" type="text" placeholder="Pernyataan 2" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50" />
-                  <select id="bsKey1" class="px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white font-bold"><option value="true">Benar</option><option value="false">Salah</option></select>
-                </div>
-                <div class="flex gap-2">
-                  <input id="bsText2" type="text" placeholder="Pernyataan 3 (opsional)" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50" />
-                  <select id="bsKey2" class="px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white font-bold"><option value="true">Benar</option><option value="false">Salah</option></select>
-                </div>
+            <!-- Area Opsi untuk B/S (Minimal 3, Maksimal 6 Pernyataan) -->
+            <div id="areaOpsiBS" class="hidden space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold text-slate-600">Pernyataan &amp; Kunci (B/S):</label>
+                <span id="bsCountLabel" class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-lg">3/6 Pernyataan</span>
               </div>
+              <div id="bsListContainer" class="space-y-2"></div>
+              <button type="button" id="btnTambahBS" onclick="tambahPernyataanBS()"
+                class="w-full py-2 rounded-xl border border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+                + Tambah Pernyataan (Maks. 6)
+              </button>
             </div>
 
             <!-- Kolom Pembahasan -->
@@ -494,6 +483,8 @@
 
     const SPREADSHEET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDl1erITzS78ifq9HnqLBiNMIl-DG1n-d2nRF6ZZ-dx_dpLRhEZay07w1LV_K0F0o_oA/exec";
     const LINK_TRYOUT = "https://felinisa123-afk.github.io/tryoutbimbelTE/";
+    const BS_MIN = 3;
+    const BS_MAX = 6;
 
     let db = null;
     let isCloudReady = false;
@@ -503,6 +494,11 @@
     let customMapelList = new Set(["MTK9", "IPA9"]);
     let currentGambarData = "";
     let lastGradedResult = null;
+    let currentBSRows = [
+      { teks: "", benar: true },
+      { teks: "", benar: true },
+      { teks: "", benar: true }
+    ];
 
     const defaultSoalList = [
       {
@@ -530,9 +526,10 @@
         pertanyaan: "Tentukan Benar atau Salah untuk setiap pernyataan aljabar berikut:",
         pernyataan: [
           { teks: "Nilai diskriminan dari x² - 4x + 4 = 0 adalah 0.", benar: true },
-          { teks: "Gradien garis y = 3x - 5 adalah -5.", benar: false }
+          { teks: "Gradien garis y = 3x - 5 adalah -5.", benar: false },
+          { teks: "Bentuk sederhana dari 2x + 3x adalah 5x.", benar: true }
         ],
-        pembahasan: "D = (-4)² - 4(1)(4) = 0 (Benar). Gradien y = mx + c adalah koefisien x yaitu 3, bukan -5 (Salah)."
+        pembahasan: "D = (-4)² - 4(1)(4) = 0 (Benar). Gradien y = mx + c adalah koefisien x yaitu 3, bukan -5 (Salah). 2x + 3x = 5x (Benar)."
       },
       {
         id: "def_ipa1",
@@ -550,9 +547,10 @@
         pertanyaan: "Tentukan Benar atau Salah mengenai Hukum Newton & Tekanan:",
         pernyataan: [
           { teks: "Satuan gaya dalam SI adalah Newton (N).", benar: true },
-          { teks: "Semakin luas bidang tekan, semakin besar tekanannya.", benar: false }
+          { teks: "Semakin luas bidang tekan, semakin besar tekanannya.", benar: false },
+          { teks: "Tekanan hidrostatis dipengaruhi oleh kedalaman zat cair.", benar: true }
         ],
-        pembahasan: "Tekanan berbanding terbalik dengan luas bidang tekan (P = F/A)."
+        pembahasan: "Satuan gaya adalah Newton (Benar). Tekanan berbanding terbalik dengan luas bidang tekan P = F/A (Salah). P = ρ·g·h dipengaruhi kedalaman (Benar)."
       }
     ];
 
@@ -633,7 +631,6 @@
     let sisaDetik = 30 * 60;
     let activeMapelConfig = { durasiMenit: 30, waktuBuka: "", waktuTutup: "", modeHasil: "both" };
 
-    // Fungsi acak urutan soal (Fisher-Yates Shuffle)
     function acakArray(arr) {
       const hasil = [...arr];
       for (let i = hasil.length - 1; i > 0; i--) {
@@ -667,7 +664,6 @@
         return;
       }
 
-      // Acak urutan soal unik untuk setiap layar murid
       soalUjianAktif = acakArray(soalFilter);
 
       activeMapelConfig = getPengaturanMapel(kode);
@@ -903,7 +899,6 @@
       }
     }
 
-    // PENILAIAN KETAT (ALL-OR-NOTHING): HARUS SAMA PERSIS DENGAN KUNCI JAWABAN
     function isSoalBenar(s, ans) {
       if (ans === undefined) return false;
       if (s.tipe === "PG") {
@@ -1104,7 +1099,7 @@
     }
 
     // =========================================================================
-    // 3. PANEL ADMIN FULL PAGE, PENGATURAN MAPEL & SHARE WHATSAPP
+    // 3. PANEL ADMIN FULL PAGE, PENGATURAN MAPEL, HAPUS MAPEL & SHARE WA
     // =========================================================================
     function bukaModalAdmin() {
       document.getElementById("modalAdminLogin").classList.remove("hidden");
@@ -1129,6 +1124,8 @@
         muatProgresLive();
         renderListMapelCards();
         isiFormPengaturanMapel();
+        renderOpsiFormAdmin();
+        renderBSFormAdmin();
         renderDaftarSoalAdmin();
       } else {
         alert("Kode admin salah!");
@@ -1247,6 +1244,48 @@
       }
     }
 
+    async function hapusMapelTerpilih() {
+      const kode = selectedMapel;
+      const soalTerkait = allBankSoal.filter(s => (s.kode || "").toUpperCase() === kode);
+      if (!confirm(`Yakin ingin menghapus mata pelajaran "${kode}" beserta ${soalTerkait.length} soal di dalamnya secara permanen?`)) {
+        return;
+      }
+
+      if (isCloudReady && db) {
+        try {
+          const deletePromises = [];
+          soalTerkait.forEach(s => {
+            if (!String(s.id).startsWith("def_")) {
+              deletePromises.push(db.collection("bank_soal").doc(s.id).delete());
+            }
+          });
+          deletePromises.push(db.collection("pengaturan_mapel").doc(kode).delete());
+          await Promise.all(deletePromises);
+        } catch (err) {
+          console.error("Gagal menghapus mapel:", err);
+          alert("Gagal menghapus data di Firebase Cloud. Cek aturan Firestore.");
+          return;
+        }
+      }
+
+      customMapelList.delete(kode);
+      delete allPengaturanMapel[kode];
+      allBankSoal = allBankSoal.filter(s => (s.kode || "").toUpperCase() !== kode);
+
+      const sisa = Array.from(customMapelList).sort();
+      selectedMapel = sisa.length > 0 ? sisa[0] : "";
+      if (!selectedMapel) {
+        customMapelList.add("UMUM");
+        selectedMapel = "UMUM";
+      }
+
+      resetFormSoal();
+      isiFormPengaturanMapel();
+      renderListMapelCards();
+      renderDaftarSoalAdmin();
+      alert(`Mata pelajaran "${kode}" berhasil dihapus.`);
+    }
+
     function buatPesanShare() {
       const judul = (document.getElementById("setJudulTryout").value.trim() || `TRYOUT ${selectedMapel}`).toUpperCase();
       const mapel = document.getElementById("setNamaMapel").value.trim() || selectedMapel;
@@ -1347,6 +1386,114 @@
       document.getElementById("judulDaftarMapel").textContent = selectedMapel;
     }
 
+    function renderOpsiFormAdmin(opsiValues = ["", "", "", ""], selectedKunci = []) {
+      const tipe = document.getElementById("soalTipe").value;
+      const container = document.getElementById("opsiListContainer");
+      const inputType = tipe === "MCMA" ? "checkbox" : "radio";
+      const kunciArr = (selectedKunci || []).map(Number);
+
+      container.innerHTML = [0, 1, 2, 3].map(i => {
+        const huruf = String.fromCharCode(65 + i);
+        const val = opsiValues[i] || "";
+        const isChecked = kunciArr.includes(i);
+        return `
+          <div class="flex items-center gap-2 p-1.5 rounded-xl border ${isChecked ? 'border-emerald-400 bg-emerald-50/70' : 'border-slate-200 bg-slate-50'} transition" id="wrapOpsi${i}">
+            <label title="Klik untuk jadikan kunci jawaban ${huruf}" class="flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer shrink-0 ${isChecked ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 text-slate-600 hover:bg-slate-100'} font-extrabold text-xs">
+              <input type="${inputType}" name="kunciPilihan" value="${i}" ${isChecked ? 'checked' : ''} onchange="updateHighlightKunci()" class="sr-only" />
+              <span>${huruf}</span>
+            </label>
+            <input id="opsi${i}" type="text" value="${val.replace(/"/g, '&quot;')}" placeholder="Tulis Opsi ${huruf}" class="flex-1 px-2.5 py-1.5 text-sm bg-transparent focus:outline-none text-slate-800" />
+            <span class="text-[10px] font-bold px-2 ${isChecked ? 'text-emerald-700' : 'text-transparent'} select-none">Kunci</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateHighlightKunci() {
+      const inputs = document.querySelectorAll('input[name="kunciPilihan"]');
+      inputs.forEach((inp, i) => {
+        const wrap = document.getElementById(`wrapOpsi${i}`);
+        const label = inp.closest("label");
+        const badge = wrap.querySelector("span:last-child");
+        if (inp.checked) {
+          wrap.className = "flex items-center gap-2 p-1.5 rounded-xl border border-emerald-400 bg-emerald-50/70 transition";
+          label.className = "flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer shrink-0 bg-emerald-500 text-white font-extrabold text-xs";
+          badge.className = "text-[10px] font-bold px-2 text-emerald-700 select-none";
+        } else {
+          wrap.className = "flex items-center gap-2 p-1.5 rounded-xl border border-slate-200 bg-slate-50 transition";
+          label.className = "flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer shrink-0 bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 font-extrabold text-xs";
+          badge.className = "text-[10px] font-bold px-2 text-transparent select-none";
+        }
+      });
+    }
+
+    // === FORM B/S DINAMIS (MIN 3, MAKS 6 PERNYATAAN) ===
+    function bacaNilaiBSForm() {
+      const count = currentBSRows.length;
+      const rows = [];
+      for (let i = 0; i < count; i++) {
+        const textEl = document.getElementById(`bsText${i}`);
+        const keyEl = document.getElementById(`bsKey${i}`);
+        rows.push({
+          teks: textEl ? textEl.value : (currentBSRows[i]?.teks || ""),
+          benar: keyEl ? keyEl.value === "true" : (currentBSRows[i]?.benar ?? true)
+        });
+      }
+      return rows;
+    }
+
+    function renderBSFormAdmin(items) {
+      if (Array.isArray(items)) {
+        currentBSRows = items.map(p => ({ teks: p.teks || "", benar: p.benar !== false }));
+      }
+      while (currentBSRows.length < BS_MIN) {
+        currentBSRows.push({ teks: "", benar: true });
+      }
+      if (currentBSRows.length > BS_MAX) {
+        currentBSRows = currentBSRows.slice(0, BS_MAX);
+      }
+
+      const container = document.getElementById("bsListContainer");
+      const labelCount = document.getElementById("bsCountLabel");
+      const btnTambah = document.getElementById("btnTambahBS");
+      if (!container) return;
+
+      container.innerHTML = currentBSRows.map((p, i) => `
+        <div class="flex items-center gap-2">
+          <input id="bsText${i}" type="text" value="${p.teks.replace(/"/g, '&quot;')}" placeholder="Pernyataan ${i + 1}${i < BS_MIN ? ' (wajib)' : ''}" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <select id="bsKey${i}" class="px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="true" ${p.benar ? 'selected' : ''}>Benar</option>
+            <option value="false" ${!p.benar ? 'selected' : ''}>Salah</option>
+          </select>
+          ${currentBSRows.length > BS_MIN ? `<button type="button" onclick="hapusPernyataanBS(${i})" title="Hapus pernyataan" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>` : ''}
+        </div>
+      `).join("");
+
+      if (labelCount) labelCount.textContent = `${currentBSRows.length}/${BS_MAX} Pernyataan`;
+      if (btnTambah) {
+        btnTambah.disabled = currentBSRows.length >= BS_MAX;
+        btnTambah.classList.toggle("opacity-50", currentBSRows.length >= BS_MAX);
+        btnTambah.classList.toggle("cursor-not-allowed", currentBSRows.length >= BS_MAX);
+      }
+    }
+
+    function tambahPernyataanBS() {
+      currentBSRows = bacaNilaiBSForm();
+      if (currentBSRows.length >= BS_MAX) {
+        alert(`Maksimal ${BS_MAX} pernyataan untuk soal Benar/Salah.`);
+        return;
+      }
+      currentBSRows.push({ teks: "", benar: true });
+      renderBSFormAdmin();
+    }
+
+    function hapusPernyataanBS(idx) {
+      currentBSRows = bacaNilaiBSForm();
+      if (currentBSRows.length <= BS_MIN) return;
+      currentBSRows.splice(idx, 1);
+      renderBSFormAdmin();
+    }
+
     function prosesUploadGambar(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1400,8 +1547,18 @@
       document.getElementById("areaOpsiPG").classList.toggle("hidden", tipe === "BS");
       document.getElementById("areaOpsiBS").classList.toggle("hidden", tipe !== "BS");
       document.getElementById("hintKunciPG").textContent = tipe === "MCMA"
-        ? "(Pisahkan koma: misal 0,2 untuk A & C)"
-        : "(0=A, 1=B, 2=C, 3=D)";
+        ? "Klik semua huruf yang benar"
+        : "Klik huruf kunci jawaban";
+
+      if (tipe === "BS") {
+        renderBSFormAdmin(currentBSRows);
+      } else {
+        const currentVals = [0,1,2,3].map(i => {
+          const el = document.getElementById(`opsi${i}`);
+          return el ? el.value : "";
+        });
+        renderOpsiFormAdmin(currentVals, []);
+      }
     }
 
     function resetFormSoal() {
@@ -1410,11 +1567,16 @@
       document.getElementById("soalTeks").value = "";
       document.getElementById("soalPembahasan").value = "";
       document.getElementById("soalTipe").value = "PG";
-      [0,1,2,3].forEach(i => document.getElementById(`opsi${i}`).value = "");
-      document.getElementById("soalKunciPG").value = "";
-      [0,1,2].forEach(i => document.getElementById(`bsText${i}`).value = "");
       hapusGambarForm();
-      ubahTampilanFormTipe();
+      document.getElementById("areaOpsiPG").classList.remove("hidden");
+      document.getElementById("areaOpsiBS").classList.add("hidden");
+      document.getElementById("hintKunciPG").textContent = "Klik huruf kunci jawaban";
+      renderOpsiFormAdmin(["", "", "", ""], []);
+      renderBSFormAdmin([
+        { teks: "", benar: true },
+        { teks: "", benar: true },
+        { teks: "", benar: true }
+      ]);
     }
 
     async function simpanSoalCloud() {
@@ -1441,13 +1603,19 @@
 
       if (tipe === "PG" || tipe === "MCMA") {
         payload.opsi = [0,1,2,3].map(i => document.getElementById(`opsi${i}`).value.trim()).filter(Boolean);
-        const kunciRaw = document.getElementById("soalKunciPG").value.trim();
-        payload.kunci = kunciRaw.split(",").map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n));
+        const checkedInputs = Array.from(document.querySelectorAll('input[name="kunciPilihan"]:checked'));
+        payload.kunci = checkedInputs.map(el => Number(el.value));
+        if (payload.kunci.length === 0) {
+          alert("Silakan klik huruf A/B/C/D untuk memilih kunci jawaban terlebih dahulu!");
+          return;
+        }
       } else if (tipe === "BS") {
-        payload.pernyataan = [0,1,2].map(i => ({
-          teks: document.getElementById(`bsText${i}`).value.trim(),
-          benar: document.getElementById(`bsKey${i}`).value === "true"
-        })).filter(p => p.teks !== "");
+        const rows = bacaNilaiBSForm().map(p => ({ teks: p.teks.trim(), benar: p.benar })).filter(p => p.teks !== "");
+        if (rows.length < BS_MIN) {
+          alert(`Untuk soal Benar/Salah (B/S), minimal harus ada ${BS_MIN} pernyataan yang diisi!`);
+          return;
+        }
+        payload.pernyataan = rows.slice(0, BS_MAX);
       }
 
       try {
@@ -1473,7 +1641,13 @@
       document.getElementById("soalTipe").value = s.tipe || "PG";
       document.getElementById("soalTeks").value = s.pertanyaan || "";
       document.getElementById("soalPembahasan").value = s.pembahasan || "";
-      ubahTampilanFormTipe();
+
+      const isBS = s.tipe === "BS";
+      document.getElementById("areaOpsiPG").classList.toggle("hidden", isBS);
+      document.getElementById("areaOpsiBS").classList.toggle("hidden", !isBS);
+      document.getElementById("hintKunciPG").textContent = s.tipe === "MCMA"
+        ? "Klik semua huruf yang benar"
+        : "Klik huruf kunci jawaban";
 
       if (s.gambar) {
         currentGambarData = s.gambar;
@@ -1484,14 +1658,11 @@
       }
 
       if (s.tipe === "PG" || s.tipe === "MCMA") {
-        [0,1,2,3].forEach(i => document.getElementById(`opsi${i}`).value = (s.opsi && s.opsi[i]) ? s.opsi[i] : "");
-        document.getElementById("soalKunciPG").value = Array.isArray(s.kunci) ? s.kunci.join(",") : (s.kunci ?? "");
+        const vals = [0,1,2,3].map(i => (s.opsi && s.opsi[i]) ? s.opsi[i] : "");
+        const kunciArr = Array.isArray(s.kunci) ? s.kunci : (s.kunci !== undefined ? [s.kunci] : []);
+        renderOpsiFormAdmin(vals, kunciArr);
       } else if (s.tipe === "BS") {
-        [0,1,2].forEach(i => {
-          const p = s.pernyataan && s.pernyataan[i];
-          document.getElementById(`bsText${i}`).value = p ? p.teks : "";
-          document.getElementById(`bsKey${i}`).value = p ? String(p.benar) : "true";
-        });
+        renderBSFormAdmin(s.pernyataan || []);
       }
       renderListMapelCards();
       isiFormPengaturanMapel();
@@ -1526,6 +1697,7 @@
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
               <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${s.tipe}</span>
+              ${s.tipe === 'BS' && s.pernyataan ? `<span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">${s.pernyataan.length} Pernyataan</span>` : ''}
               ${s.gambar ? `<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Ada Gambar</span>` : ''}
               ${s.pembahasan ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">Ada Pembahasan</span>` : ''}
             </div>
