@@ -2643,7 +2643,7 @@
       activeSession = null;
       saveActiveSession();
       await persistDb('submissions');
-      kirimHasil(namaMurid, nilaiAkhir, ringkasanJawaban);
+      kirimHasil(submission.studentName, graded.score, graded.detailed);
 
 
       lastResult = { submission, pkg, questions: qs };
