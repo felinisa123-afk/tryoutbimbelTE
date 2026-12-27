@@ -74,12 +74,17 @@
                 class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" />
             </div>
             <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Asal Sekolah</label>
+              <input id="inputSekolah" type="text" placeholder="Contoh: SMPN 1 Yogyakarta"
+                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" />
+            </div>
+            <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
               <input id="inputKelas" type="text" placeholder="Contoh: 9 SMP"
                 class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" />
             </div>
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kode Ujian (Mapel)</label>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password / Kode Ujian</label>
               <input id="inputKode" type="text" placeholder="Contoh: MTK9 atau IPA9"
                 class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold uppercase font-mono tracking-widest text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" />
               <p class="text-[11px] text-slate-400 mt-1.5">1 kode untuk 1 mata pelajaran (bawaan: <b class="text-slate-600">MTK9</b>, <b class="text-slate-600">IPA9</b>)</p>
@@ -162,14 +167,12 @@
           <h2 class="text-2xl font-extrabold text-slate-900">Ujian Selesai!</h2>
           <p id="resultMessage" class="text-xs sm:text-sm text-slate-500 mt-1.5 mb-6">Menyimpan hasil ke server...</p>
 
-          <!-- Kotak Skor (Tampil sesuai pengaturan admin) -->
           <div id="resultScoreBox" class="bg-slate-50 border border-slate-200 rounded-2xl py-6 px-6 mb-6">
             <p class="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Skor Akhir Kamu</p>
             <p id="scoreDisplay" class="text-6xl font-extrabold text-slate-900 mt-2 tracking-tight">0</p>
             <p id="detailDisplay" class="text-xs font-medium text-slate-500 mt-2">-</p>
           </div>
 
-          <!-- Pesan jika skor & pembahasan disembunyikan -->
           <div id="resultHiddenBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl py-5 px-6 mb-6 text-amber-900 text-sm font-medium">
             Jawabanmu telah berhasil dikirim dan tercatat di server. Terima kasih sudah mengerjakan dengan jujur!
           </div>
@@ -181,7 +184,6 @@
         </div>
       </div>
 
-      <!-- Area Pembahasan (Tampil sesuai pengaturan admin) -->
       <div id="resultReviewBox" class="hidden space-y-4">
         <h3 class="font-extrabold text-slate-900 text-lg px-1">Pembahasan Soal</h3>
         <div id="resultReviewList" class="space-y-3"></div>
@@ -256,6 +258,7 @@
               <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
                 <tr>
                   <th class="px-4 py-3">Nama Murid</th>
+                  <th class="px-4 py-3">Asal Sekolah</th>
                   <th class="px-4 py-3">Kelas</th>
                   <th class="px-4 py-3">Kode</th>
                   <th class="px-4 py-3">Skor</th>
@@ -264,7 +267,7 @@
                 </tr>
               </thead>
               <tbody id="adminTableBody" class="divide-y divide-slate-200">
-                <tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Memuat data...</td></tr>
+                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -284,7 +287,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: KELOLA & EDIT SOAL + PENGATURAN WAKTU/JADWAL/HASIL -->
+      <!-- TAB 3: KELOLA & EDIT SOAL + PENGATURAN WAKTU/JADWAL/HASIL + SHARE WA -->
       <div id="tab-soal" class="hidden space-y-5">
 
         <!-- 3A. PILIH MATA PELAJARAN / KODE UJIAN -->
@@ -292,10 +295,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-extrabold text-slate-900 text-lg">Bank Soal per Mata Pelajaran</h2>
-              <p class="text-xs text-slate-500">Pilih mata pelajaran untuk mengatur waktu, jadwal, tampilan hasil, serta menambah/mengedit soal.</p>
+              <p class="text-xs text-slate-500">Pilih mata pelajaran untuk mengatur jadwal, durasi, share WhatsApp, serta menambah/mengedit soal.</p>
             </div>
             <div class="flex gap-2">
-              <input id="inputMapelBaru" type="text" placeholder="Kode baru (mis: BIND9)" class="px-3 py-2 text-xs border border-slate-300 rounded-xl uppercase font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <input id="inputMapelBaru" type="text" placeholder="Kode baru (mis: MATEGLP)" class="px-3 py-2 text-xs border border-slate-300 rounded-xl uppercase font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
               <button onclick="tambahMapelBaru()" class="gold-gradient text-white text-xs font-bold px-4 py-2 rounded-xl shadow hover:opacity-95 whitespace-nowrap">
                 + Buat Mapel
               </button>
@@ -305,32 +308,46 @@
           <div id="listMapelCards" class="flex flex-wrap gap-2.5"></div>
         </div>
 
-        <!-- 3B. PENGATURAN WAKTU, JADWAL & TAMPILAN HASIL (PER MAPEL) -->
+        <!-- 3B. PENGATURAN WAKTU, JADWAL, HASIL & SHARE WA -->
         <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Pengaturan Ujian: <span id="labelSettingMapel" class="font-mono text-amber-600">-</span></h3>
-              <p class="text-[11px] text-slate-500">Atur batas menit pengerjaan, jadwal tanggal &amp; jam buka/tutup, serta tampilan hasil setelah selesai.</p>
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Pengaturan Ujian &amp; Share: <span id="labelSettingMapel" class="font-mono text-amber-600">-</span></h3>
+              <p class="text-[11px] text-slate-500">Atur judul, mata pelajaran, durasi, jadwal buka/tutup, tampilan hasil, lalu bagikan langsung ke WhatsApp.</p>
             </div>
-            <button onclick="simpanPengaturanMapel()" class="navy-gradient text-white text-xs font-bold px-4 py-2 rounded-xl shadow hover:opacity-95 transition">
-              Simpan Pengaturan
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="salinPesanShare()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                Salin Teks
+              </button>
+              <button onclick="shareKeWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                Share WA
+              </button>
+              <button onclick="simpanPengaturanMapel()" class="navy-gradient text-white text-xs font-bold px-4 py-2 rounded-xl shadow hover:opacity-95 transition">
+                Simpan Pengaturan
+              </button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Judul Tryout (untuk Share WA)</label>
+              <input id="setJudulTryout" type="text" placeholder="Contoh: TRYOUT MATEMATIKA 1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Mata Pelajaran</label>
+              <input id="setNamaMapel" type="text" placeholder="Contoh: Matematika" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+            </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Durasi Mengerjakan (Menit)</label>
-              <input id="setDurasiMenit" type="number" min="1" placeholder="30" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+              <input id="setDurasiMenit" type="number" min="1" placeholder="90" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Jadwal Buka (Tanggal &amp; Jam)</label>
               <input id="setWaktuBuka" type="datetime-local" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
-              <p class="text-[10px] text-slate-400 mt-1">Kosongkan jika selalu buka.</p>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Jadwal Tutup (Tanggal &amp; Jam)</label>
               <input id="setWaktuTutup" type="datetime-local" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
-              <p class="text-[10px] text-slate-400 mt-1">Kosongkan jika tanpa batas tutup.</p>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Tampilan Setelah Selesai</label>
@@ -470,11 +487,12 @@
     };
 
     const SPREADSHEET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDl1erITzS78ifq9HnqLBiNMIl-DG1n-d2nRF6ZZ-dx_dpLRhEZay07w1LV_K0F0o_oA/exec";
+    const LINK_TRYOUT = "https://felinisa123-afk.github.io/tryoutbimbelTE/";
 
     let db = null;
     let isCloudReady = false;
     let allBankSoal = [];
-    let allPengaturanMapel = {}; // { "MTK9": { durasiMenit: 30, waktuBuka: "", waktuTutup: "", modeHasil: "both" } }
+    let allPengaturanMapel = {};
     let selectedMapel = "MTK9";
     let customMapelList = new Set(["MTK9", "IPA9"]);
     let currentGambarData = "";
@@ -585,6 +603,8 @@
     function getPengaturanMapel(kode) {
       const k = (kode || "").toUpperCase();
       return allPengaturanMapel[k] || {
+        judulTryout: `TRYOUT ${k}`,
+        namaMapel: k,
         durasiMenit: 30,
         waktuBuka: "",
         waktuTutup: "",
@@ -595,9 +615,9 @@
     initFirebaseIfConfigured();
 
     // =========================================================================
-    // 2. ALUR UJIAN MURID (DENGAN CEK JADWAL, DURASI & MODE HASIL)
+    // 2. ALUR UJIAN MURID
     // =========================================================================
-    let currentMurid = { studentName: "", className: "", kodeUjian: "" };
+    let currentMurid = { studentName: "", schoolName: "", className: "", kodeUjian: "" };
     let sessionId = "";
     let soalUjianAktif = [];
     let jawabanMurid = {};
@@ -615,11 +635,12 @@
 
     function mulaiUjian() {
       const nama = document.getElementById("inputNama").value.trim();
+      const sekolah = document.getElementById("inputSekolah").value.trim();
       const kelas = document.getElementById("inputKelas").value.trim();
       const kode = document.getElementById("inputKode").value.trim().toUpperCase();
 
-      if (!nama || !kode) {
-        alert("Silakan isi Nama Lengkap dan Kode Ujian terlebih dahulu.");
+      if (!nama || !sekolah || !kode) {
+        alert("Silakan isi Nama Lengkap, Asal Sekolah, dan Password / Kode Ujian terlebih dahulu.");
         return;
       }
 
@@ -632,7 +653,6 @@
       activeMapelConfig = getPengaturanMapel(kode);
       const now = new Date();
 
-      // Cek Jadwal Buka
       if (activeMapelConfig.waktuBuka) {
         const buka = new Date(activeMapelConfig.waktuBuka);
         if (!isNaN(buka.getTime()) && now < buka) {
@@ -641,7 +661,6 @@
         }
       }
 
-      // Cek Jadwal Tutup
       if (activeMapelConfig.waktuTutup) {
         const tutup = new Date(activeMapelConfig.waktuTutup);
         if (!isNaN(tutup.getTime()) && now > tutup) {
@@ -650,11 +669,10 @@
         }
       }
 
-      // Set durasi sesuai pengaturan admin
       const durasiMenit = parseInt(activeMapelConfig.durasiMenit, 10) || 30;
       sisaDetik = durasiMenit * 60;
 
-      currentMurid = { studentName: nama, className: kelas || "-", kodeUjian: kode };
+      currentMurid = { studentName: nama, schoolName: sekolah, className: kelas || "-", kodeUjian: kode };
       sessionId = `${kode}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       jawabanMurid = {};
       currentIdx = 0;
@@ -663,7 +681,7 @@
       const d = String(sisaDetik % 60).padStart(2, "0");
       document.getElementById("timerDisplay").textContent = `${m}:${d}`;
 
-      document.getElementById("labelNamaMurid").textContent = `${nama} (${currentMurid.className}) • ${kode}`;
+      document.getElementById("labelNamaMurid").textContent = `${nama} • ${sekolah} (${currentMurid.className}) — ${kode}`;
       document.getElementById("viewLogin").classList.add("hidden");
       document.getElementById("viewExam").classList.remove("hidden");
 
@@ -833,6 +851,7 @@
         const detik = String(sisaDetik % 60).padStart(2, "0");
         db.collection("progres_ujian").doc(sessionId).set({
           studentName: currentMurid.studentName,
+          schoolName: currentMurid.schoolName,
           className: currentMurid.className,
           kodeUjian: currentMurid.kodeUjian,
           terjawab,
@@ -936,6 +955,7 @@
       const graded = hitungNilai();
       const submission = {
         studentName: currentMurid.studentName,
+        schoolName: currentMurid.schoolName,
         className: currentMurid.className,
         kodeUjian: currentMurid.kodeUjian,
         score: graded.score,
@@ -980,7 +1000,6 @@
       document.getElementById("scoreDisplay").textContent = graded.score;
       document.getElementById("detailDisplay").textContent = graded.details;
 
-      // Terapkan mode tampilan hasil dari pengaturan admin
       const mode = activeMapelConfig.modeHasil || "both";
       const showScore = (mode === "both" || mode === "score");
       const showReview = (mode === "both" || mode === "review");
@@ -998,7 +1017,7 @@
     }
 
     // =========================================================================
-    // 3. PANEL ADMIN FULL PAGE & PENGATURAN MAPEL
+    // 3. PANEL ADMIN FULL PAGE, PENGATURAN MAPEL & SHARE WHATSAPP
     // =========================================================================
     function bukaModalAdmin() {
       document.getElementById("modalAdminLogin").classList.remove("hidden");
@@ -1053,7 +1072,7 @@
       if (!isCloudReady || !db) return;
       db.collection("hasil_ujian").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
         if (snapshot.empty) {
-          tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data masuk.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data masuk.</td></tr>`;
           return;
         }
         tbody.innerHTML = snapshot.docs.map((doc) => {
@@ -1062,6 +1081,7 @@
           return `
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3 font-semibold text-slate-900">${d.studentName || "-"}</td>
+              <td class="px-4 py-3 text-slate-600">${d.schoolName || "-"}</td>
               <td class="px-4 py-3 text-slate-600">${d.className || "-"}</td>
               <td class="px-4 py-3 font-mono text-xs font-bold text-slate-700">${d.kodeUjian || "-"}</td>
               <td class="px-4 py-3 font-extrabold text-emerald-700">${d.score ?? "-"}</td>
@@ -1091,7 +1111,7 @@
               <div class="flex items-center justify-between">
                 <div>
                   <p class="font-bold text-sm text-slate-900">${p.studentName || "-"}</p>
-                  <p class="text-xs text-slate-500">${p.className || "-"} • Kode: <b>${p.kodeUjian || "-"}</b></p>
+                  <p class="text-xs text-slate-500">${p.schoolName || "-"} • ${p.className || "-"} • Kode: <b>${p.kodeUjian || "-"}</b></p>
                 </div>
                 ${badge}
               </div>
@@ -1111,6 +1131,8 @@
     function isiFormPengaturanMapel() {
       const cfg = getPengaturanMapel(selectedMapel);
       document.getElementById("labelSettingMapel").textContent = selectedMapel;
+      document.getElementById("setJudulTryout").value = cfg.judulTryout || `TRYOUT ${selectedMapel}`;
+      document.getElementById("setNamaMapel").value = cfg.namaMapel || selectedMapel;
       document.getElementById("setDurasiMenit").value = cfg.durasiMenit || 30;
       document.getElementById("setWaktuBuka").value = cfg.waktuBuka || "";
       document.getElementById("setWaktuTutup").value = cfg.waktuTutup || "";
@@ -1120,6 +1142,8 @@
     async function simpanPengaturanMapel() {
       if (!isCloudReady || !db) { alert("Firebase belum terhubung."); return; }
       const payload = {
+        judulTryout: document.getElementById("setJudulTryout").value.trim() || `TRYOUT ${selectedMapel}`,
+        namaMapel: document.getElementById("setNamaMapel").value.trim() || selectedMapel,
         durasiMenit: parseInt(document.getElementById("setDurasiMenit").value, 10) || 30,
         waktuBuka: document.getElementById("setWaktuBuka").value || "",
         waktuTutup: document.getElementById("setWaktuTutup").value || "",
@@ -1133,6 +1157,67 @@
       } catch (err) {
         console.error("Gagal simpan pengaturan:", err);
         alert("Gagal menyimpan pengaturan. Cek aturan Firestore.");
+      }
+    }
+
+    // Pembuat Format Pesan Share WhatsApp
+    function buatPesanShare() {
+      const judul = (document.getElementById("setJudulTryout").value.trim() || `TRYOUT ${selectedMapel}`).toUpperCase();
+      const mapel = document.getElementById("setNamaMapel").value.trim() || selectedMapel;
+      const durasi = document.getElementById("setDurasiMenit").value || 30;
+      const bukaRaw = document.getElementById("setWaktuBuka").value;
+      const tutupRaw = document.getElementById("setWaktuTutup").value;
+
+      const soalMapel = allBankSoal.filter(s => (s.kode || "").toUpperCase() === selectedMapel);
+      const jmlSoal = soalMapel.length;
+
+      let jadwalTeks = "Terbuka setiap saat";
+      if (bukaRaw && tutupRaw) {
+        const [tglBuka, jamBuka] = bukaRaw.split("T");
+        const [tglTutup, jamTutup] = tutupRaw.split("T");
+        if (tglBuka === tglTutup) {
+          jadwalTeks = `${tglBuka}, pukul ${jamBuka}–${jamTutup} WIB`;
+        } else {
+          jadwalTeks = `${tglBuka} (${jamBuka}) s.d. ${tglTutup} (${jamTutup}) WIB`;
+        }
+      } else if (bukaRaw) {
+        const [tglBuka, jamBuka] = bukaRaw.split("T");
+        jadwalTeks = `Mulai ${tglBuka}, pukul ${jamBuka} WIB`;
+      } else if (tutupRaw) {
+        const [tglTutup, jamTutup] = tutupRaw.split("T");
+        jadwalTeks = `Ditutup ${tglTutup}, pukul ${jamTutup} WIB`;
+      }
+
+      return [
+        "Halo murid *Bimbel Tutor Emas*!",
+        "Berikut akses pengerjaan tryout:",
+        "",
+        `*${judul}*`,
+        `• Mata Pelajaran: ${mapel}`,
+        `• Jumlah Soal: ${jmlSoal} butir (PG / MCMA / B-S)`,
+        `• Jadwal Akses: ${jadwalTeks}`,
+        `• Durasi Kerja: ${durasi} menit`,
+        `• Password / Keyword: *${selectedMapel}*`,
+        `• Link Tryout: ${LINK_TRYOUT}`,
+        "",
+        "Silakan isi *Nama Lengkap*, *Asal Sekolah*, dan masukkan password di atas. Kerjakan dengan tenang & fokus! — @bimbel_tutoremas"
+      ].join("\n");
+    }
+
+    function shareKeWhatsApp() {
+      const pesan = buatPesanShare();
+      const url = `https://wa.me/?text=${encodeURIComponent(pesan)}`;
+      window.open(url, "_blank");
+    }
+
+    function salinPesanShare() {
+      const pesan = buatPesanShare();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pesan).then(() => {
+          alert("Format pesan share berhasil disalin! Silakan tempel di WhatsApp.");
+        }).catch(() => prompt("Salin teks di bawah ini:", pesan));
+      } else {
+        prompt("Salin teks di bawah ini:", pesan);
       }
     }
 
