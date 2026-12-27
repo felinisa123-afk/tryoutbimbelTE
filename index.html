@@ -622,7 +622,7 @@
     initFirebaseIfConfigured();
 
     // =========================================================================
-    // 2. ALUR UJIAN MURID
+    // 2. ALUR UJIAN MURID (DENGAN PENGACAKAN SOAL OTOMATIS)
     // =========================================================================
     let currentMurid = { studentName: "", schoolName: "", className: "", kodeUjian: "" };
     let sessionId = "";
@@ -632,6 +632,16 @@
     let timerInterval = null;
     let sisaDetik = 30 * 60;
     let activeMapelConfig = { durasiMenit: 30, waktuBuka: "", waktuTutup: "", modeHasil: "both" };
+
+    // Fungsi acak urutan soal (Fisher-Yates Shuffle)
+    function acakArray(arr) {
+      const hasil = [...arr];
+      for (let i = hasil.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [hasil[i], hasil[j]] = [hasil[j], hasil[i]];
+      }
+      return hasil;
+    }
 
     function formatTanggalIndo(dtStr) {
       if (!dtStr) return "-";
@@ -651,11 +661,14 @@
         return;
       }
 
-      soalUjianAktif = allBankSoal.filter(s => (s.kode || "").toUpperCase() === kode);
-      if (soalUjianAktif.length === 0) {
+      const soalFilter = allBankSoal.filter(s => (s.kode || "").toUpperCase() === kode);
+      if (soalFilter.length === 0) {
         alert(`Kode ujian "${kode}" tidak ditemukan atau belum ada soalnya.`);
         return;
       }
+
+      // Acak urutan soal unik untuk setiap layar murid
+      soalUjianAktif = acakArray(soalFilter);
 
       activeMapelConfig = getPengaturanMapel(kode);
       const now = new Date();
