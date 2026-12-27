@@ -152,7 +152,7 @@
     </section>
 
     <!-- 3. HALAMAN HASIL -->
-    <section id="viewResult" class="hidden max-w-md mx-auto mt-6">
+    <section id="viewResult" class="hidden max-w-2xl mx-auto mt-6 space-y-5">
       <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden text-center">
         <div class="h-2 bg-emerald-500"></div>
         <div class="p-7 sm:p-9">
@@ -162,23 +162,35 @@
           <h2 class="text-2xl font-extrabold text-slate-900">Ujian Selesai!</h2>
           <p id="resultMessage" class="text-xs sm:text-sm text-slate-500 mt-1.5 mb-6">Menyimpan hasil ke server...</p>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl py-6 px-6 mb-7">
+          <!-- Kotak Skor (Tampil sesuai pengaturan admin) -->
+          <div id="resultScoreBox" class="bg-slate-50 border border-slate-200 rounded-2xl py-6 px-6 mb-6">
             <p class="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Skor Akhir Kamu</p>
             <p id="scoreDisplay" class="text-6xl font-extrabold text-slate-900 mt-2 tracking-tight">0</p>
             <p id="detailDisplay" class="text-xs font-medium text-slate-500 mt-2">-</p>
           </div>
 
+          <!-- Pesan jika skor & pembahasan disembunyikan -->
+          <div id="resultHiddenBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl py-5 px-6 mb-6 text-amber-900 text-sm font-medium">
+            Jawabanmu telah berhasil dikirim dan tercatat di server. Terima kasih sudah mengerjakan dengan jujur!
+          </div>
+
           <button onclick="location.reload()"
-            class="w-full navy-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl transition shadow-md">
+            class="w-full max-w-xs navy-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl transition shadow-md">
             Kembali ke Halaman Awal
           </button>
         </div>
+      </div>
+
+      <!-- Area Pembahasan (Tampil sesuai pengaturan admin) -->
+      <div id="resultReviewBox" class="hidden space-y-4">
+        <h3 class="font-extrabold text-slate-900 text-lg px-1">Pembahasan Soal</h3>
+        <div id="resultReviewList" class="space-y-3"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL LOGIN ADMIN (Kecil hanya untuk verifikasi kode, setelah masuk jadi FULL PAGE) -->
+  <!-- MODAL LOGIN ADMIN -->
   <div id="modalAdminLogin" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
       <div class="px-6 py-4 navy-gradient text-white flex items-center justify-between">
@@ -199,7 +211,6 @@
 
   <!-- 4. HALAMAN PENUH (FULL PAGE) PANEL ADMIN -->
   <section id="viewAdminFullPage" class="hidden min-h-screen bg-slate-100 flex flex-col">
-    <!-- Topbar Admin Full Page -->
     <header class="navy-gradient text-white sticky top-0 z-30 shadow-lg border-b border-amber-500/30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -216,7 +227,6 @@
         </button>
       </div>
 
-      <!-- Tab Navigasi Admin -->
       <div class="bg-slate-900/60 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 overflow-x-auto">
           <button onclick="gantiTabAdmin('rekap')" id="tabBtn-rekap" class="tab-btn px-4 py-3 text-sm font-bold border-b-2 border-amber-400 text-amber-300 whitespace-nowrap">
@@ -232,7 +242,6 @@
       </div>
     </header>
 
-    <!-- Isi Full Page Admin -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-6">
 
       <!-- TAB 1: REKAP NILAI -->
@@ -275,7 +284,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: KELOLA & EDIT SOAL (DIPISAH PER MATA PELAJARAN) -->
+      <!-- TAB 3: KELOLA & EDIT SOAL + PENGATURAN WAKTU/JADWAL/HASIL -->
       <div id="tab-soal" class="hidden space-y-5">
 
         <!-- 3A. PILIH MATA PELAJARAN / KODE UJIAN -->
@@ -283,7 +292,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-extrabold text-slate-900 text-lg">Bank Soal per Mata Pelajaran</h2>
-              <p class="text-xs text-slate-500">Pilih mata pelajaran (kode ujian) untuk melihat, menambah, atau mengedit soal agar tidak tercampur.</p>
+              <p class="text-xs text-slate-500">Pilih mata pelajaran untuk mengatur waktu, jadwal, tampilan hasil, serta menambah/mengedit soal.</p>
             </div>
             <div class="flex gap-2">
               <input id="inputMapelBaru" type="text" placeholder="Kode baru (mis: BIND9)" class="px-3 py-2 text-xs border border-slate-300 rounded-xl uppercase font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -296,7 +305,46 @@
           <div id="listMapelCards" class="flex flex-wrap gap-2.5"></div>
         </div>
 
-        <!-- 3B. WORKSPACE SOAL UNTUK MAPEL TERPILIH -->
+        <!-- 3B. PENGATURAN WAKTU, JADWAL & TAMPILAN HASIL (PER MAPEL) -->
+        <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Pengaturan Ujian: <span id="labelSettingMapel" class="font-mono text-amber-600">-</span></h3>
+              <p class="text-[11px] text-slate-500">Atur batas menit pengerjaan, jadwal tanggal &amp; jam buka/tutup, serta tampilan hasil setelah selesai.</p>
+            </div>
+            <button onclick="simpanPengaturanMapel()" class="navy-gradient text-white text-xs font-bold px-4 py-2 rounded-xl shadow hover:opacity-95 transition">
+              Simpan Pengaturan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Durasi Mengerjakan (Menit)</label>
+              <input id="setDurasiMenit" type="number" min="1" placeholder="30" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jadwal Buka (Tanggal &amp; Jam)</label>
+              <input id="setWaktuBuka" type="datetime-local" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+              <p class="text-[10px] text-slate-400 mt-1">Kosongkan jika selalu buka.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jadwal Tutup (Tanggal &amp; Jam)</label>
+              <input id="setWaktuTutup" type="datetime-local" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+              <p class="text-[10px] text-slate-400 mt-1">Kosongkan jika tanpa batas tutup.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tampilan Setelah Selesai</label>
+              <select id="setModeHasil" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none font-medium">
+                <option value="both">Nilai &amp; Pembahasan</option>
+                <option value="score">Nilai Saja</option>
+                <option value="review">Pembahasan Saja</option>
+                <option value="none">Tidak Keduanya</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3C. WORKSPACE SOAL UNTUK MAPEL TERPILIH -->
         <div id="workspaceMapel" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
           <!-- Kolom Kiri: Form Tambah / Edit Soal -->
@@ -374,6 +422,12 @@
               </div>
             </div>
 
+            <!-- Kolom Pembahasan -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pembahasan Soal (Opsional)</label>
+              <textarea id="soalPembahasan" rows="2" placeholder="Tuliskan langkah penyelesaian atau alasan kunci jawaban..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+            </div>
+
             <button onclick="simpanSoalCloud()" class="w-full gold-gradient hover:opacity-95 text-white text-sm font-bold py-3 rounded-xl transition shadow-md">
               Simpan Soal ke Cloud
             </button>
@@ -420,9 +474,10 @@
     let db = null;
     let isCloudReady = false;
     let allBankSoal = [];
+    let allPengaturanMapel = {}; // { "MTK9": { durasiMenit: 30, waktuBuka: "", waktuTutup: "", modeHasil: "both" } }
     let selectedMapel = "MTK9";
     let customMapelList = new Set(["MTK9", "IPA9"]);
-    let currentGambarData = ""; // Menyimpan Base64 kompresi atau URL
+    let currentGambarData = "";
 
     const defaultSoalList = [
       {
@@ -431,7 +486,8 @@
         tipe: "PG",
         pertanyaan: "Hasil dari (-12) + 8 × 3 - 6 adalah ...",
         opsi: ["6", "12", "18", "24"],
-        kunci: [0]
+        kunci: [0],
+        pembahasan: "Kerjakan perkalian terlebih dahulu: 8 × 3 = 24. Lalu (-12) + 24 - 6 = 6."
       },
       {
         id: "def_mtk2",
@@ -439,7 +495,8 @@
         tipe: "MCMA",
         pertanyaan: "Manakah di antara bilangan berikut yang merupakan akar dari persamaan x² - 5x + 6 = 0? (Pilih lebih dari satu)",
         opsi: ["1", "2", "3", "6"],
-        kunci: [1, 2]
+        kunci: [1, 2],
+        pembahasan: "Faktorkan: (x - 2)(x - 3) = 0, sehingga akarnya adalah x = 2 dan x = 3."
       },
       {
         id: "def_mtk3",
@@ -449,7 +506,8 @@
         pernyataan: [
           { teks: "Nilai diskriminan dari x² - 4x + 4 = 0 adalah 0.", benar: true },
           { teks: "Gradien garis y = 3x - 5 adalah -5.", benar: false }
-        ]
+        ],
+        pembahasan: "D = (-4)² - 4(1)(4) = 0 (Benar). Gradien y = mx + c adalah koefisien x yaitu 3, bukan -5 (Salah)."
       },
       {
         id: "def_ipa1",
@@ -457,7 +515,8 @@
         tipe: "PG",
         pertanyaan: "Sebuah benda bermassa 2 kg mengalami percepatan 3 m/s². Besar gaya yang bekerja pada benda tersebut adalah ...",
         opsi: ["5 N", "6 N", "8 N", "12 N"],
-        kunci: [1]
+        kunci: [1],
+        pembahasan: "F = m × a = 2 kg × 3 m/s² = 6 N."
       },
       {
         id: "def_ipa2",
@@ -467,7 +526,8 @@
         pernyataan: [
           { teks: "Satuan gaya dalam SI adalah Newton (N).", benar: true },
           { teks: "Semakin luas bidang tekan, semakin besar tekanannya.", benar: false }
-        ]
+        ],
+        pembahasan: "Tekanan berbanding terbalik dengan luas bidang tekan (P = F/A)."
       }
     ];
 
@@ -482,6 +542,7 @@
         statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Cloud Terhubung`;
         statusEl.className = "text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 flex items-center gap-1.5 shadow-sm";
         muatBankSoalCloud();
+        muatPengaturanMapelCloud();
       } catch (err) {
         console.error("Firebase init error:", err);
         isCloudReady = false;
@@ -508,10 +569,33 @@
       });
     }
 
+    function muatPengaturanMapelCloud() {
+      if (!isCloudReady || !db) return;
+      db.collection("pengaturan_mapel").onSnapshot((snapshot) => {
+        allPengaturanMapel = {};
+        snapshot.docs.forEach(doc => {
+          allPengaturanMapel[doc.id.toUpperCase()] = doc.data();
+          customMapelList.add(doc.id.toUpperCase());
+        });
+        isiFormPengaturanMapel();
+        renderListMapelCards();
+      }, (err) => console.warn("Gagal load pengaturan mapel:", err));
+    }
+
+    function getPengaturanMapel(kode) {
+      const k = (kode || "").toUpperCase();
+      return allPengaturanMapel[k] || {
+        durasiMenit: 30,
+        waktuBuka: "",
+        waktuTutup: "",
+        modeHasil: "both"
+      };
+    }
+
     initFirebaseIfConfigured();
 
     // =========================================================================
-    // 2. ALUR UJIAN MURID
+    // 2. ALUR UJIAN MURID (DENGAN CEK JADWAL, DURASI & MODE HASIL)
     // =========================================================================
     let currentMurid = { studentName: "", className: "", kodeUjian: "" };
     let sessionId = "";
@@ -520,6 +604,14 @@
     let currentIdx = 0;
     let timerInterval = null;
     let sisaDetik = 30 * 60;
+    let activeMapelConfig = { durasiMenit: 30, waktuBuka: "", waktuTutup: "", modeHasil: "both" };
+
+    function formatTanggalIndo(dtStr) {
+      if (!dtStr) return "-";
+      const d = new Date(dtStr);
+      if (isNaN(d.getTime())) return dtStr;
+      return d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+    }
 
     function mulaiUjian() {
       const nama = document.getElementById("inputNama").value.trim();
@@ -537,10 +629,39 @@
         return;
       }
 
+      activeMapelConfig = getPengaturanMapel(kode);
+      const now = new Date();
+
+      // Cek Jadwal Buka
+      if (activeMapelConfig.waktuBuka) {
+        const buka = new Date(activeMapelConfig.waktuBuka);
+        if (!isNaN(buka.getTime()) && now < buka) {
+          alert(`Ujian "${kode}" belum dibuka.\nJadwal buka: ${formatTanggalIndo(activeMapelConfig.waktuBuka)}`);
+          return;
+        }
+      }
+
+      // Cek Jadwal Tutup
+      if (activeMapelConfig.waktuTutup) {
+        const tutup = new Date(activeMapelConfig.waktuTutup);
+        if (!isNaN(tutup.getTime()) && now > tutup) {
+          alert(`Ujian "${kode}" sudah ditutup.\nBatas waktu: ${formatTanggalIndo(activeMapelConfig.waktuTutup)}`);
+          return;
+        }
+      }
+
+      // Set durasi sesuai pengaturan admin
+      const durasiMenit = parseInt(activeMapelConfig.durasiMenit, 10) || 30;
+      sisaDetik = durasiMenit * 60;
+
       currentMurid = { studentName: nama, className: kelas || "-", kodeUjian: kode };
       sessionId = `${kode}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       jawabanMurid = {};
       currentIdx = 0;
+
+      const m = String(Math.floor(sisaDetik / 60)).padStart(2, "0");
+      const d = String(sisaDetik % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${d}`;
 
       document.getElementById("labelNamaMurid").textContent = `${nama} (${currentMurid.className}) • ${kode}`;
       document.getElementById("viewLogin").classList.add("hidden");
@@ -775,6 +896,35 @@
       };
     }
 
+    function renderPembahasan() {
+      const listEl = document.getElementById("resultReviewList");
+      listEl.innerHTML = soalUjianAktif.map((s, idx) => {
+        let kunciTeks = "";
+        if (s.tipe === "PG" || s.tipe === "MCMA") {
+          const ks = Array.isArray(s.kunci) ? s.kunci : [s.kunci];
+          kunciTeks = ks.map(k => String.fromCharCode(65 + Number(k))).join(", ");
+        } else if (s.tipe === "BS") {
+          kunciTeks = (s.pernyataan || []).map((p, i) => `${i + 1}: ${p.benar ? 'Benar' : 'Salah'}`).join(" | ");
+        }
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-left space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg navy-gradient text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+              <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${s.tipe}</span>
+            </div>
+            ${s.gambar ? `<img src="${s.gambar}" class="max-h-40 rounded-lg border border-slate-200 bg-slate-50 object-contain" />` : ''}
+            <p class="font-semibold text-slate-900 text-sm">${s.pertanyaan}</p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-xs text-emerald-900">
+              <b>Kunci Jawaban:</b> ${kunciTeks || "-"}
+            </div>
+            ${s.pembahasan ? `<div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+              <b>Pembahasan:</b><br>${s.pembahasan}
+            </div>` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
     async function kirimHasil() {
       clearInterval(timerInterval);
       const btnKirim = document.getElementById("btnKirim");
@@ -829,12 +979,26 @@
       document.getElementById("resultMessage").textContent = "Status simpan: " + statusList.join(" | ");
       document.getElementById("scoreDisplay").textContent = graded.score;
       document.getElementById("detailDisplay").textContent = graded.details;
+
+      // Terapkan mode tampilan hasil dari pengaturan admin
+      const mode = activeMapelConfig.modeHasil || "both";
+      const showScore = (mode === "both" || mode === "score");
+      const showReview = (mode === "both" || mode === "review");
+
+      document.getElementById("resultScoreBox").classList.toggle("hidden", !showScore);
+      document.getElementById("resultReviewBox").classList.toggle("hidden", !showReview);
+      document.getElementById("resultHiddenBox").classList.toggle("hidden", showScore || showReview);
+
+      if (showReview) {
+        renderPembahasan();
+      }
+
       document.getElementById("viewExam").classList.add("hidden");
       document.getElementById("viewResult").classList.remove("hidden");
     }
 
     // =========================================================================
-    // 3. PANEL ADMIN FULL PAGE & KELOLA SOAL PER MAPEL + GAMBAR
+    // 3. PANEL ADMIN FULL PAGE & PENGATURAN MAPEL
     // =========================================================================
     function bukaModalAdmin() {
       document.getElementById("modalAdminLogin").classList.remove("hidden");
@@ -850,7 +1014,6 @@
       if (pass === "173022") {
         document.getElementById("adminPassInput").value = "";
         tutupModalAdminLogin();
-        // Sembunyikan halaman murid, tampilkan Dashboard Admin FULL PAGE
         document.getElementById("mainHeader").classList.add("hidden");
         document.getElementById("mainMuridArea").classList.add("hidden");
         document.getElementById("mainFooter").classList.add("hidden");
@@ -859,6 +1022,7 @@
         muatDataAdmin();
         muatProgresLive();
         renderListMapelCards();
+        isiFormPengaturanMapel();
         renderDaftarSoalAdmin();
       } else {
         alert("Kode admin salah!");
@@ -944,7 +1108,34 @@
       });
     }
 
-    // Pemisahan Mata Pelajaran (Kode Ujian)
+    function isiFormPengaturanMapel() {
+      const cfg = getPengaturanMapel(selectedMapel);
+      document.getElementById("labelSettingMapel").textContent = selectedMapel;
+      document.getElementById("setDurasiMenit").value = cfg.durasiMenit || 30;
+      document.getElementById("setWaktuBuka").value = cfg.waktuBuka || "";
+      document.getElementById("setWaktuTutup").value = cfg.waktuTutup || "";
+      document.getElementById("setModeHasil").value = cfg.modeHasil || "both";
+    }
+
+    async function simpanPengaturanMapel() {
+      if (!isCloudReady || !db) { alert("Firebase belum terhubung."); return; }
+      const payload = {
+        durasiMenit: parseInt(document.getElementById("setDurasiMenit").value, 10) || 30,
+        waktuBuka: document.getElementById("setWaktuBuka").value || "",
+        waktuTutup: document.getElementById("setWaktuTutup").value || "",
+        modeHasil: document.getElementById("setModeHasil").value || "both",
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        await db.collection("pengaturan_mapel").doc(selectedMapel).set(payload);
+        allPengaturanMapel[selectedMapel] = payload;
+        alert(`Pengaturan ujian untuk ${selectedMapel} berhasil disimpan!`);
+      } catch (err) {
+        console.error("Gagal simpan pengaturan:", err);
+        alert("Gagal menyimpan pengaturan. Cek aturan Firestore.");
+      }
+    }
+
     function tambahMapelBaru() {
       const val = document.getElementById("inputMapelBaru").value.trim().toUpperCase();
       if (!val) return;
@@ -952,6 +1143,7 @@
       selectedMapel = val;
       document.getElementById("inputMapelBaru").value = "";
       resetFormSoal();
+      isiFormPengaturanMapel();
       renderListMapelCards();
       renderDaftarSoalAdmin();
     }
@@ -959,6 +1151,7 @@
     function pilihMapel(kode) {
       selectedMapel = kode;
       resetFormSoal();
+      isiFormPengaturanMapel();
       renderListMapelCards();
       renderDaftarSoalAdmin();
     }
@@ -983,7 +1176,6 @@
       document.getElementById("judulDaftarMapel").textContent = selectedMapel;
     }
 
-    // Upload & Kompres Gambar Ringan untuk Firestore
     function prosesUploadGambar(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1045,6 +1237,7 @@
       document.getElementById("editSoalId").value = "";
       document.getElementById("formSoalTitle").textContent = "Tambah Soal Baru";
       document.getElementById("soalTeks").value = "";
+      document.getElementById("soalPembahasan").value = "";
       document.getElementById("soalTipe").value = "PG";
       [0,1,2,3].forEach(i => document.getElementById(`opsi${i}`).value = "");
       document.getElementById("soalKunciPG").value = "";
@@ -1059,6 +1252,7 @@
       const kode = selectedMapel;
       const tipe = document.getElementById("soalTipe").value;
       const pertanyaan = document.getElementById("soalTeks").value.trim();
+      const pembahasan = document.getElementById("soalPembahasan").value.trim();
 
       if (!pertanyaan) {
         alert("Pertanyaan wajib diisi!");
@@ -1069,6 +1263,7 @@
         kode,
         tipe,
         pertanyaan,
+        pembahasan,
         gambar: currentGambarData || "",
         updatedAt: new Date().toISOString()
       };
@@ -1106,6 +1301,7 @@
       document.getElementById("formSoalTitle").textContent = "Edit Soal";
       document.getElementById("soalTipe").value = s.tipe || "PG";
       document.getElementById("soalTeks").value = s.pertanyaan || "";
+      document.getElementById("soalPembahasan").value = s.pembahasan || "";
       ubahTampilanFormTipe();
 
       if (s.gambar) {
@@ -1127,6 +1323,7 @@
         });
       }
       renderListMapelCards();
+      isiFormPengaturanMapel();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1159,6 +1356,7 @@
               <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
               <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${s.tipe}</span>
               ${s.gambar ? `<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Ada Gambar</span>` : ''}
+              ${s.pembahasan ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">Ada Pembahasan</span>` : ''}
             </div>
             <div class="flex gap-1.5 shrink-0">
               <button onclick="editSoal('${s.id}')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1 rounded-lg font-bold transition">Edit</button>
