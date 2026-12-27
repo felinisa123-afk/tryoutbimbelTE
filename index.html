@@ -3840,6 +3840,25 @@
     startWibClock();
     renderResumeBanner();
     initFirebaseIfConfigured();
+    async function kirimHasil(nama, skor, detail) {
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyDl1erITzS78ifq9HnqLBiNMIl-DG1n-d2nRF6ZZ-dx_dpLRhEZay07w1LV_K0F0o_oA/exec";
+
+  try {
+    await fetch(WEB_APP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        nama: nama,
+        skor: skor,
+        detail: detail
+      })
+    });
+  } catch (err) {
+    console.error("Gagal kirim hasil:", err);
+  }
+}
+
   </script>
 </body>
 </html>
