@@ -3841,8 +3841,7 @@
     applyBrandUI();
     startWibClock();
     renderResumeBanner();
-    initFirebaseIfConfigured();
-    const firebaseConfig = {
+       const firebaseConfig = {
   apiKey: "AIzaSyABH5txczJ7-YmPQenNC9fQDBS56Xm7oGU",
   authDomain: "artics-a722b.firebaseapp.com",
   projectId: "artics-a722b",
@@ -3851,6 +3850,8 @@
   appId: "1:987022601606:web:df78963166ecfb938b1007",
   measurementId: "G-JRCB3HT7GY"
 }
+    initFirebaseIfConfigured();
+ 
     async function kirimHasil(nama, skor, detail) {
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyDl1erITzS78ifq9HnqLBiNMIl-DG1n-d2nRF6ZZ-dx_dpLRhEZay07w1LV_K0F0o_oA/exec";
 
