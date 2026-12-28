@@ -50,6 +50,62 @@
       border-color: #f59e0b;
       color: #92400e;
     }
+    .fmt-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.12s;
+      cursor: pointer;
+    }
+    .fmt-btn:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .fmt-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fbbf24;
+    }
+    .swatch-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid #94a3b8;
+      cursor: pointer;
+      transition: transform 0.12s;
+      flex-shrink: 0;
+    }
+    .swatch-btn:hover { transform: scale(1.18); }
+    .ribbon-tab {
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: #64748b;
+      background: transparent;
+      transition: all 0.12s;
+    }
+    .ribbon-tab:hover { color: #0f172a; background: #f1f5f9; }
+    .ribbon-tab.active {
+      color: #92400e;
+      background: #ffffff;
+      border-color: #cbd5e1;
+      position: relative;
+      top: 1px;
+    }
     .rich-editor {
       min-height: 40px;
       outline: none;
@@ -57,13 +113,14 @@
       word-break: break-word;
       overflow-wrap: anywhere;
     }
-    .rich-editor-lg { min-height: 86px; }
-    .rich-editor-md { min-height: 60px; }
+    .rich-editor-lg { min-height: 108px; }
+    .rich-editor-md { min-height: 68px; }
     .rich-editor:empty::before {
       content: attr(data-placeholder);
       color: #94a3b8;
       pointer-events: none;
     }
+    .rich-content p, .rich-content div { margin: 0; }
     .rich-content table {
       border-collapse: collapse;
       margin: 6px 0;
@@ -74,8 +131,23 @@
       border: 1px solid #cbd5e1;
       padding: 4px 8px;
     }
-    .rich-content ul { list-style: disc; padding-left: 1.25rem; }
-    .rich-content ol { list-style: decimal; padding-left: 1.25rem; }
+    .rich-content ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin: 0.2rem 0;
+    }
+    .rich-content ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin: 0.2rem 0;
+    }
+    .rich-content ul ul { list-style-type: circle; }
+    .rich-content blockquote {
+      border-left: 3px solid #f59e0b;
+      padding: 6px 12px;
+      margin: 6px 0;
+      background: #fffbeb;
+    }
     .rich-content sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
     .rich-content sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
   </style>
@@ -321,7 +393,6 @@
 
       <!-- TAB 1 (GABUNGAN): REKAP NILAI & PROGRES LIVE MURID -->
       <div id="tab-rekap" class="space-y-4">
-        <!-- Ringkasan Statistik Cepat -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
             <div>
@@ -357,7 +428,6 @@
             </button>
           </div>
 
-          <!-- Filter Status & Pencarian -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="flex flex-wrap gap-1.5">
               <button onclick="setFilterStatusAdmin('semua')" id="fltBtn-semua" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">Semua</button>
@@ -477,8 +547,8 @@
         <!-- 2C. WORKSPACE SOAL UNTUK MAPEL TERPILIH -->
         <div id="workspaceMapel" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-          <!-- Kolom Kiri: Form Tambah / Edit Soal -->
-          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 lg:sticky lg:top-28">
+          <!-- Kolom Kiri: Form Tambah / Edit Soal dengan Ribbon Font, Paragraph & Rumus -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 lg:sticky lg:top-28">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 id="formSoalTitle" class="font-extrabold text-slate-900 text-sm">Tambah Soal Baru</h3>
@@ -498,42 +568,227 @@
               </select>
             </div>
 
-            <!-- Toolbar Cepat Rumus & Lambang Matematika/Fisika/Kimia -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-slate-600">Toolbar Rumus &amp; Lambang</span>
-                <span class="text-[10px] text-emerald-700 font-semibold">Aman Copy-Paste Word/Web/LaTeX</span>
+            <!-- RIBBON ALA MICROSOFT WORD: TAB FONT | PARAGRAPH | RUMUS & SIMBOL -->
+            <div class="bg-slate-100 border border-slate-300 rounded-xl overflow-hidden">
+              <!-- Baris Tab Header + Indikator Target -->
+              <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-2 border-b border-slate-300 bg-slate-100">
+                <div class="flex items-center gap-1">
+                  <button type="button" id="ribBtn-font" onmousedown="event.preventDefault()" onclick="gantiRibbonTab('font')" class="ribbon-tab active">
+                    Font
+                  </button>
+                  <button type="button" id="ribBtn-paragraph" onmousedown="event.preventDefault()" onclick="gantiRibbonTab('paragraph')" class="ribbon-tab">
+                    Paragraph
+                  </button>
+                  <button type="button" id="ribBtn-rumus" onmousedown="event.preventDefault()" onclick="gantiRibbonTab('rumus')" class="ribbon-tab">
+                    Rumus &amp; Simbol
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 pb-1.5 pr-1">
+                  <button type="button" onmousedown="event.preventDefault()" onclick="execEditorCmd('undo')" title="Undo" class="fmt-btn !h-6 !min-w-[24px] !px-1 text-[11px]">&#8630;</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="execEditorCmd('redo')" title="Redo" class="fmt-btn !h-6 !min-w-[24px] !px-1 text-[11px]">&#8631;</button>
+                  <span id="editorTargetLabel" class="text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">Target: Pertanyaan</span>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" class="sym-btn" onclick="sisipSimbol('$\\frac{a}{b}$')">a/b</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('$\\sqrt{x}$')">√x</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('$x^{2}$')">x²</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('$x_{1}$')">x₁</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('±')">±</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('×')">×</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('÷')">÷</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('≤')">≤</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('≥')">≥</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('≠')">≠</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('π')">π</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('θ')">θ</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('α')">α</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('β')">β</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('Δ')">Δ</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('°')">°</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('→')">→</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('∞')">∞</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('∠')">∠</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('⊥')">⊥</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('∥')">∥</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('∫')">∫</button>
-                <button type="button" class="sym-btn" onclick="sisipSimbol('∑')">∑</button>
+
+              <!-- ISI TAB 1: FONT -->
+              <div id="ribPanel-font" class="bg-white p-2.5 space-y-2.5">
+                <!-- Baris 1: Jenis Font, Ukuran Font, Ubah Huruf, Hapus Format -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select id="fontFamilySelect" onchange="terapkanFontFamily(this.value)" title="Jenis Font"
+                    class="h-8 px-2 text-xs font-medium border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 max-w-[160px]">
+                    <option value="">Font: Default</option>
+                    <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                    <option value="Arial, Helvetica, sans-serif">Arial</option>
+                    <option value="Calibri, 'Segoe UI', sans-serif">Calibri</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Cambria, Georgia, serif">Cambria</option>
+                    <option value="'Courier New', Courier, monospace">Courier New</option>
+                  </select>
+
+                  <select id="fontSizeSelect" onchange="terapkanFontSize(this.value)" title="Ukuran Font (pt)"
+                    class="h-8 px-2 text-xs font-bold border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Ukuran</option>
+                    <option value="9pt">9 pt</option>
+                    <option value="10pt">10 pt</option>
+                    <option value="11pt">11 pt</option>
+                    <option value="12pt">12 pt</option>
+                    <option value="14pt">14 pt</option>
+                    <option value="16pt">16 pt</option>
+                    <option value="18pt">18 pt</option>
+                    <option value="20pt">20 pt</option>
+                    <option value="24pt">24 pt</option>
+                  </select>
+
+                  <select id="changeCaseSelect" onchange="terapkanChangeCase(this.value); this.value='';" title="Change Case (Aa)"
+                    class="h-8 px-2 text-xs font-bold border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Aa</option>
+                    <option value="sentence">Sentence case.</option>
+                    <option value="lowercase">lowercase</option>
+                    <option value="uppercase">UPPERCASE</option>
+                    <option value="capitalize">Capitalize Each Word</option>
+                  </select>
+
+                  <button type="button" onmousedown="event.preventDefault()" onclick="hapusSemuaFormat()" title="Clear All Formatting"
+                    class="fmt-btn !text-[11px] !px-2 text-rose-700 border-rose-200 bg-rose-50 hover:bg-rose-100">
+                    T<sub>x</sub> Hapus Format
+                  </button>
+                </div>
+
+                <!-- Baris 2: B I U S Sub Sup -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" id="btnFmt-bold" onmousedown="event.preventDefault()" onclick="execEditorCmd('bold')" title="Bold (Ctrl+B)" class="fmt-btn font-extrabold">B</button>
+                  <button type="button" id="btnFmt-italic" onmousedown="event.preventDefault()" onclick="execEditorCmd('italic')" title="Italic (Ctrl+I)" class="fmt-btn italic">I</button>
+                  <button type="button" id="btnFmt-underline" onmousedown="event.preventDefault()" onclick="execEditorCmd('underline')" title="Underline (Ctrl+U)" class="fmt-btn underline">U</button>
+                  <button type="button" id="btnFmt-strikeThrough" onmousedown="event.preventDefault()" onclick="execEditorCmd('strikeThrough')" title="Strikethrough" class="fmt-btn line-through">S</button>
+                  <span class="h-5 w-px bg-slate-200 mx-0.5"></span>
+                  <button type="button" id="btnFmt-subscript" onmousedown="event.preventDefault()" onclick="execEditorCmd('subscript')" title="Subscript (Indeks bawah)" class="fmt-btn">x<sub>2</sub></button>
+                  <button type="button" id="btnFmt-superscript" onmousedown="event.preventDefault()" onclick="execEditorCmd('superscript')" title="Superscript (Pangkat atas)" class="fmt-btn">x<sup>2</sup></button>
+                </div>
+
+                <!-- Baris 3: Warna Teks & Stabilo / Highlight -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 border-t border-slate-100">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-bold uppercase text-slate-500">Warna:</span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanWarnaTeks('#0f172a')" title="Hitam" class="swatch-btn" style="background:#0f172a"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanWarnaTeks('#dc2626')" title="Merah" class="swatch-btn" style="background:#dc2626"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanWarnaTeks('#2563eb')" title="Biru" class="swatch-btn" style="background:#2563eb"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanWarnaTeks('#16a34a')" title="Hijau" class="swatch-btn" style="background:#16a34a"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanWarnaTeks('#7c3aed')" title="Ungu" class="swatch-btn" style="background:#7c3aed"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanWarnaTeks('#ea580c')" title="Oranye" class="swatch-btn" style="background:#ea580c"></button>
+                    <label title="Pilih warna teks lain" class="text-[10px] font-bold text-slate-600 flex items-center gap-1 bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 cursor-pointer hover:bg-slate-100">
+                      <span>A</span>
+                      <input type="color" id="inputWarnaTeks" value="#dc2626" onchange="terapkanWarnaTeks(this.value)" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer" />
+                    </label>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-bold uppercase text-slate-500">Stabilo:</span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanHighlight('transparent')" title="Tanpa Stabilo" class="swatch-btn bg-white flex items-center justify-center text-[10px] font-bold text-rose-500">&times;</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanHighlight('#fef08a')" title="Kuning" class="swatch-btn" style="background:#fef08a"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanHighlight('#bbf7d0')" title="Hijau" class="swatch-btn" style="background:#bbf7d0"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanHighlight('#bae6fd')" title="Biru" class="swatch-btn" style="background:#bae6fd"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanHighlight('#fbcfe8')" title="Merah Muda" class="swatch-btn" style="background:#fbcfe8"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="terapkanHighlight('#fed7aa')" title="Oranye" class="swatch-btn" style="background:#fed7aa"></button>
+                    <label title="Pilih warna stabilo lain" class="text-[10px] font-bold text-slate-600 flex items-center gap-1 bg-slate-50 border border-slate-300 rounded px-1 py-0.5 cursor-pointer hover:bg-slate-100">
+                      <input type="color" id="inputWarnaStabilo" value="#fef08a" onchange="terapkanHighlight(this.value)" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ISI TAB 2: PARAGRAPH -->
+              <div id="ribPanel-paragraph" class="hidden bg-white p-2.5 space-y-2.5">
+                <!-- Baris 1: Alignment + Indent -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase text-slate-500 mr-0.5">Rata:</span>
+                  <button type="button" id="btnFmt-justifyLeft" onmousedown="event.preventDefault()" onclick="terapkanAlignment('left')" title="Align Left" class="fmt-btn !text-[11px]">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="1.8" rx=".8"/><rect x="1" y="6" width="9" height="1.8" rx=".8"/><rect x="1" y="10" width="13" height="1.8" rx=".8"/><rect x="1" y="14" width="7" height="1.5" rx=".7"/></svg>
+                  </button>
+                  <button type="button" id="btnFmt-justifyCenter" onmousedown="event.preventDefault()" onclick="terapkanAlignment('center')" title="Center" class="fmt-btn !text-[11px]">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="1.8" rx=".8"/><rect x="3.5" y="6" width="9" height="1.8" rx=".8"/><rect x="1.5" y="10" width="13" height="1.8" rx=".8"/><rect x="4.5" y="14" width="7" height="1.5" rx=".7"/></svg>
+                  </button>
+                  <button type="button" id="btnFmt-justifyRight" onmousedown="event.preventDefault()" onclick="terapkanAlignment('right')" title="Align Right" class="fmt-btn !text-[11px]">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="1.8" rx=".8"/><rect x="6" y="6" width="9" height="1.8" rx=".8"/><rect x="2" y="10" width="13" height="1.8" rx=".8"/><rect x="8" y="14" width="7" height="1.5" rx=".7"/></svg>
+                  </button>
+                  <button type="button" id="btnFmt-justifyFull" onmousedown="event.preventDefault()" onclick="terapkanAlignment('justify')" title="Justify (Rata Kiri-Kanan)" class="fmt-btn !text-[11px]">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="1.8" rx=".8"/><rect x="1" y="6" width="14" height="1.8" rx=".8"/><rect x="1" y="10" width="14" height="1.8" rx=".8"/><rect x="1" y="14" width="14" height="1.5" rx=".7"/></svg>
+                  </button>
+
+                  <span class="h-5 w-px bg-slate-200 mx-0.5"></span>
+                  <span class="text-[10px] font-bold uppercase text-slate-500">Indent:</span>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="ubahIndentasi(-1)" title="Decrease Indent" class="fmt-btn !text-[11px]">&laquo;|</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="ubahIndentasi(1)" title="Increase Indent" class="fmt-btn !text-[11px]">|&raquo;</button>
+                </div>
+
+                <!-- Baris 2: Bullets & Numbering -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase text-slate-500 mr-0.5">Daftar:</span>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="terapkanDaftar('ul', 'disc')" title="Bullet List" class="fmt-btn !text-[11px]">&bull; Poin</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="terapkanDaftar('ol', 'decimal')" title="Numbering 1, 2, 3" class="fmt-btn !text-[11px]">1. 2. 3.</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="terapkanDaftar('ol', 'lower-alpha')" title="Huruf a, b, c" class="fmt-btn !text-[11px]">a. b. c.</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="terapkanDaftar('ol', 'upper-alpha')" title="Huruf A, B, C" class="fmt-btn !text-[11px]">A. B. C.</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="terapkanDaftar('ol', 'lower-roman')" title="Romawi i, ii, iii" class="fmt-btn !text-[11px]">i. ii. iii.</button>
+                </div>
+
+                <!-- Baris 3: Line Spacing, Spasi Paragraf, Border & Shading -->
+                <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+                  <select id="lineSpacingSelect" onchange="terapkanSpasiBaris(this.value); this.value='';" title="Line Spacing"
+                    class="h-8 px-2 text-xs font-bold border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Spasi Baris</option>
+                    <option value="1">1.0</option>
+                    <option value="1.15">1.15</option>
+                    <option value="1.5">1.5</option>
+                    <option value="2">2.0</option>
+                  </select>
+
+                  <select id="paraSpacingSelect" onchange="terapkanSpasiParagraf(this.value); this.value='';" title="Spacing After Paragraph"
+                    class="h-8 px-2 text-xs font-bold border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Jarak Paragraf</option>
+                    <option value="0px">Rapat (0 px)</option>
+                    <option value="6px">Normal (6 px)</option>
+                    <option value="12px">Lebar (12 px)</option>
+                  </select>
+
+                  <select id="paraBorderSelect" onchange="terapkanBorderParagraf(this.value); this.value='';" title="Borders"
+                    class="h-8 px-2 text-xs font-bold border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Border</option>
+                    <option value="none">Tanpa Border</option>
+                    <option value="box">Kotak Penuh</option>
+                    <option value="left">Garis Kiri (Quote)</option>
+                    <option value="topbottom">Atas &amp; Bawah</option>
+                    <option value="bottom">Garis Bawah</option>
+                  </select>
+
+                  <select id="paraShadingSelect" onchange="terapkanShadingParagraf(this.value); this.value='';" title="Shading (Latar Paragraf)"
+                    class="h-8 px-2 text-xs font-bold border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Shading</option>
+                    <option value="">Tanpa Latar</option>
+                    <option value="#fef9c3">Kuning Lembut</option>
+                    <option value="#eff6ff">Biru Lembut</option>
+                    <option value="#ecfdf5">Hijau Lembut</option>
+                    <option value="#fff1f2">Merah Muda Lembut</option>
+                    <option value="#f1f5f9">Abu Lembut</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- ISI TAB 3: RUMUS & SIMBOL -->
+              <div id="ribPanel-rumus" class="hidden bg-white p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-600">Sisipkan Rumus LaTeX &amp; Lambang Cepat</span>
+                  <span class="text-[10px] text-emerald-700 font-semibold">Aman Copy-Paste Word/Web/LaTeX</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('$\\frac{a}{b}$')">a/b</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('$\\sqrt{x}$')">√x</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('$x^{2}$')">x²</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('$x_{1}$')">x₁</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('±')">±</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('×')">×</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('÷')">÷</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('≤')">≤</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('≥')">≥</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('≠')">≠</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('π')">π</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('θ')">θ</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('α')">α</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('β')">β</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('Δ')">Δ</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('°')">°</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('→')">→</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('∞')">∞</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('∠')">∠</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('⊥')">⊥</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('∥')">∥</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('∫')">∫</button>
+                  <button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="sisipSimbol('∑')">∑</button>
+                </div>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Pertanyaan / Pengantar <span class="text-[10px] font-normal text-slate-400">(paste langsung rumus/simbol di sini)</span></label>
-              <div id="soalTeks" contenteditable="true"
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pertanyaan / Pengantar <span class="text-[10px] font-normal text-slate-400">(bisa format Word &amp; paste rumus/simbol)</span></label>
+              <div id="soalTeks" contenteditable="true" data-label="Pertanyaan"
                 data-placeholder="Ketik atau tempel (paste) soal beserta rumus/lambang di sini..."
                 onpaste="handleRichPaste(event)"
                 oninput="bersihkanBreakKosong(this); updatePreviewRumus();"
@@ -557,7 +812,7 @@
             <!-- Area Opsi untuk PG & MCMA (Klik Langsung Kunci Jawaban) -->
             <div id="areaOpsiPG" class="space-y-2.5">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-bold text-slate-600">Opsi Jawaban (paste rumus/simbol aman):</label>
+                <label class="block text-xs font-bold text-slate-600">Opsi Jawaban (format &amp; paste aman):</label>
                 <span id="hintKunciPG" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Klik huruf kunci jawaban</span>
               </div>
               <div id="opsiListContainer" class="space-y-2"></div>
@@ -578,8 +833,8 @@
 
             <!-- Kolom Pembahasan -->
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Pembahasan Soal (Opsional, paste rumus/simbol aman)</label>
-              <div id="soalPembahasan" contenteditable="true"
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pembahasan Soal (Opsional, format &amp; paste aman)</label>
+              <div id="soalPembahasan" contenteditable="true" data-label="Pembahasan"
                 data-placeholder="Tuliskan atau tempel langkah penyelesaian di sini..."
                 onpaste="handleRichPaste(event)"
                 oninput="bersihkanBreakKosong(this)"
@@ -601,7 +856,7 @@
           </div>
 
           <!-- Kolom Kanan: Daftar Soal Khusus Mapel Aktif (Urut Tambah + Bisa Ubah Urutan) -->
-          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h3 class="font-extrabold text-slate-900 text-base">Daftar Soal: <span id="judulDaftarMapel" class="text-amber-600 font-mono">-</span></h3>
@@ -663,11 +918,14 @@
       { teks: "", benar: true }
     ];
 
+    try { document.execCommand("defaultParagraphSeparator", false, "div"); } catch (_) {}
+
     // =========================================================================
-    // 2. HELPER RICH PASTE (AMAN COPY-PASTE RUMUS/SIMBOL) & MATHJAX
+    // 2. RIBBON ALA WORD (FONT, PARAGRAPH, RUMUS & SIMBOL) + RICH PASTE
     // =========================================================================
     const ALLOWED_HTML_TAGS = new Set([
-      "b", "strong", "i", "em", "u", "s", "sup", "sub", "br",
+      "b", "strong", "i", "em", "u", "s", "strike", "sup", "sub", "br",
+      "p", "div", "span", "blockquote", "font",
       "table", "thead", "tbody", "tr", "th", "td", "ul", "ol", "li", "code"
     ]);
     const ALLOWED_MATHML_TAGS = new Set([
@@ -681,25 +939,492 @@
       "linethickness", "fence", "separator", "stretchy", "symmetric",
       "lspace", "rspace", "mathvariant", "rowspan", "colspan", "encoding"
     ]);
-    const BLOCK_TAGS = new Set(["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article"]);
+    const ALLOWED_CSS_PROPS = new Set([
+      "color", "background-color", "font-family", "font-size", "font-weight",
+      "font-style", "text-decoration", "text-decoration-line", "text-align",
+      "line-height", "margin-top", "margin-bottom", "margin-left",
+      "padding", "padding-left", "padding-right", "padding-top", "padding-bottom",
+      "border", "border-left", "border-top", "border-bottom", "border-radius",
+      "list-style-type", "vertical-align"
+    ]);
+    const WORD_FONT_SIZE_MAP = {
+      "1": "8pt", "2": "10pt", "3": "12pt", "4": "14pt", "5": "18pt", "6": "24pt", "7": "36pt"
+    };
 
-    document.addEventListener("focusin", (e) => {
-      if (e.target.isContentEditable && e.target.classList.contains("rich-editor")) {
-        lastFocusedEditor = e.target;
+    function gantiRibbonTab(tab) {
+      ["font", "paragraph", "rumus"].forEach(t => {
+        document.getElementById(`ribPanel-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`ribBtn-${t}`).classList.toggle("active", t === tab);
+      });
+    }
+
+    function updateLabelTargetEditor(el) {
+      const badge = document.getElementById("editorTargetLabel");
+      if (!badge || !el) return;
+      const lbl = el.getAttribute("data-label") || "Pertanyaan";
+      badge.textContent = `Target: ${lbl}`;
+    }
+
+    function getTargetEditor() {
+      if (lastFocusedEditor && document.body.contains(lastFocusedEditor)) return lastFocusedEditor;
+      return document.getElementById("soalTeks");
+    }
+
+    function restoreSelection(target) {
+      target.focus();
+      const sel = window.getSelection();
+      if (!sel) return null;
+      if (savedSelectionRange && target.contains(savedSelectionRange.commonAncestorContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(savedSelectionRange);
+        return sel.getRangeAt(0);
       }
-    });
+      if (sel.rangeCount > 0 && target.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        return sel.getRangeAt(0);
+      }
+      const r = document.createRange();
+      r.selectNodeContents(target);
+      r.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      return r;
+    }
 
-    document.addEventListener("selectionchange", () => {
+    function simpanRangeSekarang() {
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return;
       const range = sel.getRangeAt(0);
       const container = range.commonAncestorContainer;
       const el = container.nodeType === 1 ? container : container.parentElement;
       if (el && el.closest && el.closest(".rich-editor")) {
-        lastFocusedEditor = el.closest(".rich-editor");
+        const ed = el.closest(".rich-editor");
+        lastFocusedEditor = ed;
         savedSelectionRange = range.cloneRange();
+        updateLabelTargetEditor(ed);
+        updateToolbarState();
+      }
+    }
+
+    document.addEventListener("focusin", (e) => {
+      if (e.target.isContentEditable && e.target.classList.contains("rich-editor")) {
+        lastFocusedEditor = e.target;
+        updateLabelTargetEditor(e.target);
+        setTimeout(updateToolbarState, 0);
       }
     });
+    document.addEventListener("selectionchange", simpanRangeSekarang);
+
+    function updateToolbarState() {
+      const cmds = ["bold", "italic", "underline", "strikeThrough", "subscript", "superscript", "justifyLeft", "justifyCenter", "justifyRight", "justifyFull"];
+      cmds.forEach(cmd => {
+        const btn = document.getElementById(`btnFmt-${cmd}`);
+        if (!btn) return;
+        let active = false;
+        try { active = document.queryCommandState(cmd); } catch (_) {}
+        btn.classList.toggle("active", Boolean(active));
+      });
+    }
+
+    function execEditorCmd(cmd, value = null) {
+      const target = getTargetEditor();
+      if (!target) return;
+      restoreSelection(target);
+      try {
+        document.execCommand(cmd, false, value);
+      } catch (err) {
+        console.warn("execCommand error:", cmd, err);
+      }
+      simpanRangeSekarang();
+      if (target.id === "soalTeks") updatePreviewRumus();
+      updateToolbarState();
+    }
+
+    function terapkanFontFamily(fontVal) {
+      if (!fontVal) return;
+      const target = getTargetEditor();
+      if (!target) return;
+      const range = restoreSelection(target);
+      if (!range) return;
+
+      if (range.collapsed) {
+        try { document.execCommand("fontName", false, fontVal); } catch (_) {}
+      } else {
+        try {
+          document.execCommand("fontName", false, fontVal);
+          const fonts = target.querySelectorAll("font[face]");
+          fonts.forEach(f => {
+            const span = document.createElement("span");
+            span.style.fontFamily = fontVal;
+            while (f.firstChild) span.appendChild(f.firstChild);
+            f.replaceWith(span);
+          });
+        } catch (err) { console.warn("fontFamily err:", err); }
+      }
+      simpanRangeSekarang();
+      if (target.id === "soalTeks") updatePreviewRumus();
+      document.getElementById("fontFamilySelect").value = "";
+    }
+
+    function terapkanFontSize(sizePt) {
+      if (!sizePt) return;
+      const target = getTargetEditor();
+      if (!target) return;
+      const range = restoreSelection(target);
+      if (!range) return;
+
+      if (range.collapsed) {
+        const span = document.createElement("span");
+        span.style.fontSize = sizePt;
+        const zwsp = document.createTextNode("\u200B");
+        span.appendChild(zwsp);
+        range.insertNode(span);
+        const sel = window.getSelection();
+        const r = document.createRange();
+        r.setStart(zwsp, 1);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        savedSelectionRange = r.cloneRange();
+      } else {
+        try {
+          document.execCommand("fontSize", false, "7");
+          const created = [];
+          target.querySelectorAll('font[size="7"]').forEach(f => {
+            const span = document.createElement("span");
+            span.style.fontSize = sizePt;
+            while (f.firstChild) span.appendChild(f.firstChild);
+            f.replaceWith(span);
+            created.push(span);
+          });
+          if (created.length > 0) {
+            const sel = window.getSelection();
+            const r = document.createRange();
+            r.setStartBefore(created[0]);
+            r.setEndAfter(created[created.length - 1]);
+            sel.removeAllRanges();
+            sel.addRange(r);
+            savedSelectionRange = r.cloneRange();
+          }
+        } catch (err) { console.warn("fontSize err:", err); }
+      }
+      if (target.id === "soalTeks") updatePreviewRumus();
+      document.getElementById("fontSizeSelect").value = "";
+    }
+
+    function terapkanWarnaTeks(hex) {
+      const target = getTargetEditor();
+      if (!target) return;
+      restoreSelection(target);
+      try { document.execCommand("styleWithCSS", false, true); } catch (_) {}
+      try { document.execCommand("foreColor", false, hex); } catch (_) {}
+      simpanRangeSekarang();
+      if (target.id === "soalTeks") updatePreviewRumus();
+    }
+
+    function terapkanHighlight(hex) {
+      const target = getTargetEditor();
+      if (!target) return;
+      restoreSelection(target);
+      try { document.execCommand("styleWithCSS", false, true); } catch (_) {}
+      try {
+        if (!document.execCommand("hiliteColor", false, hex)) {
+          document.execCommand("backColor", false, hex);
+        }
+      } catch (_) {
+        try { document.execCommand("backColor", false, hex); } catch (__) {}
+      }
+      simpanRangeSekarang();
+      if (target.id === "soalTeks") updatePreviewRumus();
+    }
+
+    function transformTeksCase(str, mode, state) {
+      if (mode === "uppercase") return str.toUpperCase();
+      if (mode === "lowercase") return str.toLowerCase();
+      if (mode === "capitalize") {
+        return str.replace(/\S+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+      }
+      if (mode === "sentence") {
+        let out = "";
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (/[a-zA-ZÀ-ÿ]/.test(ch)) {
+            out += state.capNext ? ch.toUpperCase() : ch.toLowerCase();
+            state.capNext = false;
+          } else {
+            out += ch;
+            if (/[.!?]/.test(ch) || ch === "\n") state.capNext = true;
+          }
+        }
+        return out;
+      }
+      return str;
+    }
+
+    function terapkanChangeCase(mode) {
+      if (!mode) return;
+      const target = getTargetEditor();
+      if (!target) return;
+      const range = restoreSelection(target);
+      if (!range || range.collapsed) {
+        alert("Blok (pilih) teks terlebih dahulu sebelum mengubah huruf besar/kecil.");
+        return;
+      }
+
+      const nodes = [];
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => {
+          const p = n.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (p.closest("math, mjx-container, code")) return NodeFilter.FILTER_REJECT;
+          return range.intersectsNode(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      let cur;
+      while ((cur = walker.nextNode())) nodes.push(cur);
+
+      const state = { capNext: true };
+      nodes.forEach(node => {
+        const start = node === range.startContainer ? range.startOffset : 0;
+        const end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
+        if (end <= start) return;
+        const before = node.nodeValue.slice(0, start);
+        const mid = node.nodeValue.slice(start, end);
+        const after = node.nodeValue.slice(end);
+        node.nodeValue = before + transformTeksCase(mid, mode, state) + after;
+      });
+      if (target.id === "soalTeks") updatePreviewRumus();
+    }
+
+    function hapusSemuaFormat() {
+      const target = getTargetEditor();
+      if (!target) return;
+      const range = restoreSelection(target);
+      if (!range) return;
+      try { document.execCommand("removeFormat", false, null); } catch (_) {}
+
+      // Bersihkan style font/warna/border/shading inline yang tersisa pada elemen terseleksi
+      const targetEls = range.collapsed
+        ? getBlockElementsInSelection(target, range)
+        : Array.from(target.querySelectorAll("span, font, p, div, li, blockquote")).filter(el => range.intersectsNode(el) && !el.closest("math"));
+
+      targetEls.forEach(el => {
+        el.style.color = "";
+        el.style.backgroundColor = "";
+        el.style.fontFamily = "";
+        el.style.fontSize = "";
+        el.style.fontWeight = "";
+        el.style.fontStyle = "";
+        el.style.textDecoration = "";
+        el.style.lineHeight = "";
+        el.style.border = "";
+        el.style.borderLeft = "";
+        el.style.borderTop = "";
+        el.style.borderBottom = "";
+        el.style.borderRadius = "";
+        el.style.padding = "";
+        el.style.marginLeft = "";
+        el.style.marginBottom = "";
+        if (!el.getAttribute("style")) el.removeAttribute("style");
+      });
+      if (target.id === "soalTeks") updatePreviewRumus();
+      updateToolbarState();
+    }
+
+    function isBlockTag(node) {
+      return node && node.nodeType === 1 && ["P", "DIV", "LI", "BLOCKQUOTE", "UL", "OL", "TABLE", "H1", "H2", "H3", "H4", "H5", "H6"].includes(node.tagName);
+    }
+
+    function getBlockElementsInSelection(editor, range) {
+      const selectedBlocks = [];
+
+      // Pastikan setiap baris inline langsung di bawah editor dibungkus <div> agar styling paragraf presisi
+      const hasInlineChild = Array.from(editor.childNodes).some(n => !isBlockTag(n));
+      if (hasInlineChild) {
+        const snapshotChildren = Array.from(editor.childNodes);
+        let group = [];
+        const flushGroup = (beforeNode) => {
+          if (group.length === 0) return;
+          const div = document.createElement("div");
+          group.forEach(n => div.appendChild(n));
+          editor.insertBefore(div, beforeNode || null);
+          group = [];
+        };
+
+        snapshotChildren.forEach(node => {
+          if (isBlockTag(node)) {
+            flushGroup(node);
+          } else if (node.nodeType === 1 && node.tagName === "BR") {
+            if (group.length === 0) {
+              const div = document.createElement("div");
+              div.appendChild(node.cloneNode());
+              editor.insertBefore(div, node);
+              node.remove();
+            } else {
+              flushGroup(node);
+              node.remove();
+            }
+          } else {
+            group.push(node);
+          }
+        });
+        flushGroup(null);
+      }
+
+      const candidateBlocks = Array.from(editor.querySelectorAll("p, div, li, blockquote")).filter(b => !b.closest("table") && !b.querySelector("p, div, li, blockquote"));
+      candidateBlocks.forEach(b => {
+        try {
+          if (range.intersectsNode(b)) selectedBlocks.push(b);
+        } catch (_) {}
+      });
+
+      if (selectedBlocks.length === 0) {
+        const fallback = Array.from(editor.children).find(c => ["DIV", "P", "BLOCKQUOTE"].includes(c.tagName));
+        if (fallback) {
+          selectedBlocks.push(fallback);
+        } else if (editor.childNodes.length === 0) {
+          const d = document.createElement("div");
+          d.innerHTML = "<br>";
+          editor.appendChild(d);
+          selectedBlocks.push(d);
+        }
+      }
+
+      return selectedBlocks;
+    }
+
+    function terapkanStyleBlok(mutatorFn) {
+      const target = getTargetEditor();
+      if (!target) return;
+      const range = restoreSelection(target);
+      if (!range) return;
+
+      const blocks = getBlockElementsInSelection(target, range);
+      blocks.forEach(b => mutatorFn(b));
+
+      // Pastikan kursor tetap berada di dalam blok terakhir bila editor baru dibungkus
+      const sel = window.getSelection();
+      if (sel && blocks.length > 0 && !target.contains(sel.anchorNode)) {
+        const r = document.createRange();
+        r.selectNodeContents(blocks[0]);
+        r.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      simpanRangeSekarang();
+      if (target.id === "soalTeks") updatePreviewRumus();
+    }
+
+    function terapkanAlignment(alignVal) {
+      const mapCmd = { left: "justifyLeft", center: "justifyCenter", right: "justifyRight", justify: "justifyFull" };
+      const target = getTargetEditor();
+      if (!target) return;
+      restoreSelection(target);
+      try {
+        document.execCommand(mapCmd[alignVal] || "justifyLeft", false, null);
+      } catch (_) {}
+      terapkanStyleBlok(b => { b.style.textAlign = alignVal; });
+      updateToolbarState();
+    }
+
+    function ubahIndentasi(arah) {
+      const target = getTargetEditor();
+      if (!target) return;
+      const range = restoreSelection(target);
+      if (!range) return;
+
+      const anchorEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+      if (anchorEl && anchorEl.closest("li")) {
+        try { document.execCommand(arah > 0 ? "indent" : "outdent", false, null); } catch (_) {}
+      } else {
+        terapkanStyleBlok(b => {
+          const cur = parseInt(b.style.marginLeft || "0", 10) || 0;
+          const next = Math.max(0, Math.min(168, cur + arah * 24));
+          b.style.marginLeft = next > 0 ? `${next}px` : "";
+        });
+      }
+      simpanRangeSekarang();
+      if (target.id === "soalTeks") updatePreviewRumus();
+    }
+
+    function terapkanDaftar(tagType, listStyle) {
+      const target = getTargetEditor();
+      if (!target) return;
+      const range = restoreSelection(target);
+      if (!range) return;
+
+      const anchorEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+      const existingList = anchorEl ? anchorEl.closest(tagType) : null;
+
+      if (existingList && target.contains(existingList)) {
+        const curStyle = existingList.style.listStyleType || (tagType === "ul" ? "disc" : "decimal");
+        if (curStyle === listStyle) {
+          document.execCommand(tagType === "ul" ? "insertUnorderedList" : "insertOrderedList", false, null);
+        } else {
+          existingList.style.listStyleType = listStyle;
+        }
+      } else {
+        document.execCommand(tagType === "ul" ? "insertUnorderedList" : "insertOrderedList", false, null);
+        const sel = window.getSelection();
+        const newEl = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement) : null;
+        const createdList = newEl ? newEl.closest(tagType) : null;
+        if (createdList && target.contains(createdList)) {
+          createdList.style.listStyleType = listStyle;
+        }
+      }
+      simpanRangeSekarang();
+      if (target.id === "soalTeks") updatePreviewRumus();
+    }
+
+    function terapkanSpasiBaris(lh) {
+      if (!lh) return;
+      terapkanStyleBlok(b => { b.style.lineHeight = lh; });
+    }
+
+    function terapkanSpasiParagraf(mb) {
+      if (!mb) return;
+      terapkanStyleBlok(b => { b.style.marginBottom = mb === "0px" ? "" : mb; });
+    }
+
+    function terapkanBorderParagraf(mode) {
+      if (!mode) return;
+      terapkanStyleBlok(b => {
+        b.style.border = "";
+        b.style.borderLeft = "";
+        b.style.borderTop = "";
+        b.style.borderBottom = "";
+        b.style.borderRadius = "";
+        if (mode === "none") {
+          if (!b.style.backgroundColor) b.style.padding = "";
+        } else if (mode === "box") {
+          b.style.border = "1px solid #94a3b8";
+          b.style.padding = "8px 12px";
+          b.style.borderRadius = "8px";
+        } else if (mode === "left") {
+          b.style.borderLeft = "4px solid #f59e0b";
+          b.style.padding = "6px 12px";
+        } else if (mode === "topbottom") {
+          b.style.borderTop = "1px solid #64748b";
+          b.style.borderBottom = "1px solid #64748b";
+          b.style.padding = "6px 4px";
+        } else if (mode === "bottom") {
+          b.style.borderBottom = "1px solid #64748b";
+          b.style.padding = "2px 0px 4px 0px";
+        }
+      });
+    }
+
+    function terapkanShadingParagraf(hex) {
+      terapkanStyleBlok(b => {
+        b.style.backgroundColor = hex || "";
+        if (hex) {
+          if (!b.style.padding) b.style.padding = "6px 10px";
+          if (!b.style.borderRadius && !b.style.borderLeft) b.style.borderRadius = "6px";
+        } else if (!b.style.border && !b.style.borderLeft && !b.style.borderTop && !b.style.borderBottom) {
+          b.style.padding = "";
+          b.style.borderRadius = "";
+        }
+      });
+    }
 
     function escapeHtmlPlain(str) {
       return String(str || "")
@@ -710,7 +1435,7 @@
 
     function bersihkanBreakKosong(el) {
       if (!el) return;
-      if (el.innerHTML === "<br>" || el.innerHTML === "<div><br></div>") {
+      if (el.innerHTML === "<br>" || el.innerHTML === "<div><br></div>" || el.innerHTML === "<p><br></p>") {
         el.innerHTML = "";
       }
     }
@@ -732,6 +1457,23 @@
       return tmp.textContent.replace(/\u200B|\u00A0/g, "").trim() === "";
     }
 
+    function sanitizeStyleString(rawStyle) {
+      if (!rawStyle) return "";
+      const safe = [];
+      rawStyle.split(";").forEach(pair => {
+        const idx = pair.indexOf(":");
+        if (idx === -1) return;
+        const prop = pair.slice(0, idx).trim().toLowerCase();
+        const val = pair.slice(idx + 1).trim();
+        if (!val || !ALLOWED_CSS_PROPS.has(prop)) return;
+        if (/url\s*\(|expression\s*\(|javascript:/i.test(val)) return;
+        if (prop === "background-color" && (val === "transparent" || val === "rgba(0, 0, 0, 0)")) return;
+        if (prop === "color" && val === "windowtext") return;
+        safe.push(`${prop}: ${val}`);
+      });
+      return safe.join("; ");
+    }
+
     function sanitizeNode(node, doc, inMath = false) {
       if (node.nodeType === 3) {
         return doc.createTextNode(node.nodeValue);
@@ -740,12 +1482,11 @@
 
       const tag = node.tagName.toLowerCase();
 
-      // Buang tag berbahaya / metadata MS Word
       if (["script", "style", "meta", "link", "title", "head", "noscript", "iframe", "object", "embed", "o:p", "xml"].includes(tag)) {
         return null;
       }
 
-      // Deteksi salinan KaTeX dari website (ChatGPT/Gemini/Wikipedia/dll): ambil LaTeX asli agar tidak dobel
+      // Deteksi salinan KaTeX dari website
       const cls = (node.getAttribute("class") || "").toLowerCase();
       if (!inMath && (cls.includes("katex-display") || cls.includes("katex"))) {
         const ann = node.querySelector('annotation[encoding="application/x-tex"]');
@@ -757,7 +1498,7 @@
         if (mml) return sanitizeNode(mml, doc, true);
       }
 
-      // Deteksi salinan MathJax web: ambil assistive MathML bila ada
+      // Deteksi salinan MathJax web
       if (!inMath && tag === "mjx-container") {
         const mml = node.querySelector("math");
         if (mml) return sanitizeNode(mml, doc, true);
@@ -783,21 +1524,39 @@
         }
       }
 
-      // Cek style inline dari Google Docs / Word untuk pangkat, subskrip, tebal, miring
-      const styleStr = (node.getAttribute("style") || "").toLowerCase();
-      let wrapTag = null;
-      if (styleStr.includes("vertical-align:super") || styleStr.includes("vertical-align: super")) {
-        wrapTag = "sup";
-      } else if (styleStr.includes("vertical-align:sub") || styleStr.includes("vertical-align: sub")) {
-        wrapTag = "sub";
-      } else if (tag === "span") {
-        if (/font-weight\s*:\s*(bold|700|800|900)/.test(styleStr)) wrapTag = "b";
-        else if (/font-style\s*:\s*italic/.test(styleStr)) wrapTag = "i";
+      const rawStyle = node.getAttribute("style") || "";
+      const styleLower = rawStyle.toLowerCase();
+      const safeStyle = sanitizeStyleString(rawStyle);
+
+      // Konversi tag <font> lama menjadi <span> bergaya CSS aman
+      if (tag === "font") {
+        const span = doc.createElement("span");
+        const parts = [];
+        if (safeStyle) parts.push(safeStyle);
+        const fc = node.getAttribute("color");
+        const ff = node.getAttribute("face");
+        const fs = node.getAttribute("size");
+        if (fc) parts.push(`color: ${fc}`);
+        if (ff) parts.push(`font-family: ${ff}`);
+        if (fs && WORD_FONT_SIZE_MAP[fs]) parts.push(`font-size: ${WORD_FONT_SIZE_MAP[fs]}`);
+        if (parts.length > 0) span.setAttribute("style", parts.join("; "));
+        for (const child of node.childNodes) {
+          const cleanChild = sanitizeNode(child, doc, false);
+          if (cleanChild) span.appendChild(cleanChild);
+        }
+        return span;
       }
 
-      // Abaikan <b> palsu dari Google Docs (font-weight: normal)
+      // Deteksi sup/sub inline dari Word / Google Docs
+      let wrapTag = null;
+      if (styleLower.includes("vertical-align:super") || styleLower.includes("vertical-align: super")) {
+        wrapTag = "sup";
+      } else if (styleLower.includes("vertical-align:sub") || styleLower.includes("vertical-align: sub")) {
+        wrapTag = "sub";
+      }
+
       let effectiveTag = tag;
-      if ((tag === "b" || tag === "strong") && /font-weight\s*:\s*(normal|400)/.test(styleStr)) {
+      if ((tag === "b" || tag === "strong") && /font-weight\s*:\s*(normal|400)/.test(styleLower)) {
         effectiveTag = "span";
       }
 
@@ -809,32 +1568,47 @@
 
       if (wrapTag) {
         const w = doc.createElement(wrapTag);
+        if (safeStyle) w.setAttribute("style", safeStyle);
         w.appendChild(frag);
         return w;
       }
 
       if (ALLOWED_HTML_TAGS.has(effectiveTag)) {
+        if (effectiveTag === "span" && !safeStyle) {
+          return frag;
+        }
         const el = doc.createElement(effectiveTag);
+        if (safeStyle && effectiveTag !== "br") {
+          el.setAttribute("style", safeStyle);
+        }
         if (effectiveTag === "td" || effectiveTag === "th") {
           if (node.hasAttribute("colspan")) el.setAttribute("colspan", node.getAttribute("colspan"));
           if (node.hasAttribute("rowspan")) el.setAttribute("rowspan", node.getAttribute("rowspan"));
+        }
+        if (effectiveTag === "p" || effectiveTag === "div") {
+          const alignAttr = node.getAttribute("align");
+          if (alignAttr && !/text-align/i.test(safeStyle)) {
+            el.style.textAlign = alignAttr.toLowerCase();
+          }
+          // Jangan simpan <div> polos tanpa style kecuali memang perlu sebagai baris baru
+          if (!el.getAttribute("style") && el.childNodes.length === 0) return frag;
         }
         el.appendChild(frag);
         return el;
       }
 
-      if (BLOCK_TAGS.has(effectiveTag)) {
-        const wrapper = doc.createDocumentFragment();
-        wrapper.appendChild(frag);
-        wrapper.appendChild(doc.createElement("br"));
-        return wrapper;
+      // Heading / section diubah ke div dengan mempertahankan alignment jika ada
+      if (["h1", "h2", "h3", "h4", "h5", "h6", "section", "article"].includes(effectiveTag)) {
+        const div = doc.createElement("div");
+        if (safeStyle) div.setAttribute("style", safeStyle);
+        div.appendChild(frag);
+        return div;
       }
 
       return frag;
     }
 
     function cleanPastedHTML(rawHtml) {
-      // Hapus komentar HTML Word (<!--StartFragment-->, dll.)
       const stripped = rawHtml.replace(/<!--[\s\S]*?-->/g, "");
       const parser = new DOMParser();
       const parsed = parser.parseFromString(stripped, "text/html");
@@ -861,8 +1635,8 @@
 
       let insertContent = "";
       if (htmlData && htmlData.trim()) {
-        const hasRichMathOrFormat = /<(sup|sub|math|m:|table|b|strong|i|em|u)\b|katex|mjx-container|vertical-align\s*:\s*(super|sub)/i.test(htmlData);
-        if (hasRichMathOrFormat) {
+        const hasRichFormat = /<(sup|sub|math|m:|table|b|strong|i|em|u|s|font|ul|ol|blockquote)\b|katex|mjx-container|vertical-align\s*:\s*(super|sub)|text-align|font-family|font-size|color\s*:/i.test(htmlData);
+        if (hasRichFormat) {
           insertContent = cleanPastedHTML(htmlData);
         } else {
           insertContent = escapeHtmlPlain(textData).replace(/\r?\n/g, "<br>");
@@ -876,22 +1650,8 @@
     }
 
     function sisipHTMLDiKursor(target, html) {
-      target.focus();
-      const sel = window.getSelection();
-      let range = null;
-      if (sel && sel.rangeCount > 0 && target.contains(sel.getRangeAt(0).commonAncestorContainer)) {
-        range = sel.getRangeAt(0);
-      } else if (savedSelectionRange && target.contains(savedSelectionRange.commonAncestorContainer)) {
-        range = savedSelectionRange;
-        sel.removeAllRanges();
-        sel.addRange(range);
-      } else {
-        range = document.createRange();
-        range.selectNodeContents(target);
-        range.collapse(false);
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
+      const range = restoreSelection(target);
+      if (!range) return;
 
       range.deleteContents();
       const temp = document.createElement("div");
@@ -903,17 +1663,18 @@
       }
       range.insertNode(frag);
       if (lastNode) {
-        range = range.cloneRange();
-        range.setStartAfter(lastNode);
-        range.collapse(true);
+        const sel = window.getSelection();
+        const r = range.cloneRange();
+        r.setStartAfter(lastNode);
+        r.collapse(true);
         sel.removeAllRanges();
-        sel.addRange(range);
-        savedSelectionRange = range.cloneRange();
+        sel.addRange(r);
+        savedSelectionRange = r.cloneRange();
       }
     }
 
     function sisipSimbol(simbol) {
-      const target = lastFocusedEditor || document.getElementById("soalTeks");
+      const target = getTargetEditor();
       if (!target) return;
       sisipHTMLDiKursor(target, escapeHtmlPlain(simbol));
       if (target.id === "soalTeks") updatePreviewRumus();
@@ -1424,8 +2185,6 @@
         const detik = String(sisaDetik % 60).padStart(2, "0");
         const waktuSnap = getSnapshotWaktuBulat();
         const totalDurasi = Object.values(waktuSnap).reduce((acc, v) => acc + (Number(v) || 0), 0);
-
-        // Bersihkan referensi undefined sebelum simpan ke Firestore
         const jawabanAman = JSON.parse(JSON.stringify(jawabanMurid));
 
         db.collection("progres_ujian").doc(sessionId).set({
@@ -1660,7 +2419,6 @@
       if (isCloudReady && db) {
         try {
           await db.collection("hasil_ujian").doc(sessionId).set(submission);
-          // Bersihkan record progres live agar tidak duplikat & hemat penyimpanan Firestore
           try { await db.collection("progres_ujian").doc(sessionId).delete(); } catch (_) {}
           statusList.push("Firebase Cloud ✓");
         } catch (err) {
@@ -1794,7 +2552,6 @@
       const doneSessionIds = new Set(hasilUjianDocs.map(d => d.sessionId || d.docId));
       const list = [];
 
-      // Masukkan yang masih Mengerjakan (yang belum punya hasil final)
       progresUjianDocs.forEach(p => {
         const key = p.sessionId || p.docId;
         if (doneSessionIds.has(key)) return;
@@ -1819,7 +2576,6 @@
         });
       });
 
-      // Masukkan semua yang sudah Selesai
       hasilUjianDocs.forEach(h => {
         list.push({
           source: "hasil",
@@ -1841,7 +2597,6 @@
         });
       });
 
-      // Tampilkan yang live di atas, lalu terbaru di atas
       return list.sort((a, b) => {
         if (a.isSelesai !== b.isSelesai) return a.isSelesai ? 1 : -1;
         return b.sortTime - a.sortTime;
@@ -2067,7 +2822,6 @@
               </div>
             </div>
 
-            <!-- Bar Proporsi Durasi Soal -->
             <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
               <div class="${isTerlama ? 'bg-rose-500' : 'bg-amber-400'} h-1.5 rounded-full" style="width: ${d > 0 ? pct : 0}%"></div>
             </div>
@@ -2337,7 +3091,7 @@
               <input type="${inputType}" name="kunciPilihan" value="${i}" ${isChecked ? 'checked' : ''} onchange="updateHighlightKunci()" class="sr-only" />
               <span>${huruf}</span>
             </label>
-            <div id="opsi${i}" contenteditable="true"
+            <div id="opsi${i}" contenteditable="true" data-label="Opsi ${huruf}"
               data-placeholder="Tulis / paste Opsi ${huruf}"
               onpaste="handleRichPaste(event)"
               oninput="bersihkanBreakKosong(this)"
@@ -2403,7 +3157,7 @@
 
       container.innerHTML = currentBSRows.map((p, i) => `
         <div class="flex items-start gap-2">
-          <div id="bsText${i}" contenteditable="true"
+          <div id="bsText${i}" contenteditable="true" data-label="Pernyataan ${i + 1}"
             data-placeholder="Pernyataan ${i + 1}${i < BS_MIN ? ' (wajib)' : ''}"
             onpaste="handleRichPaste(event)"
             oninput="bersihkanBreakKosong(this)"
@@ -2515,6 +3269,9 @@
       document.getElementById("soalTipe").value = "PG";
       document.getElementById("previewRumusSoal").classList.add("hidden");
       document.getElementById("previewFullBox").classList.add("hidden");
+      lastFocusedEditor = document.getElementById("soalTeks");
+      savedSelectionRange = null;
+      updateLabelTargetEditor(lastFocusedEditor);
       hapusGambarForm();
       document.getElementById("areaOpsiPG").classList.remove("hidden");
       document.getElementById("areaOpsiBS").classList.add("hidden");
@@ -2602,6 +3359,9 @@
       document.getElementById("soalTeks").innerHTML = s.pertanyaan || "";
       document.getElementById("soalPembahasan").innerHTML = s.pembahasan || "";
       document.getElementById("previewFullBox").classList.add("hidden");
+      lastFocusedEditor = document.getElementById("soalTeks");
+      savedSelectionRange = null;
+      updateLabelTargetEditor(lastFocusedEditor);
       updatePreviewRumus();
 
       const isBS = s.tipe === "BS";
@@ -2671,7 +3431,6 @@
       const [moved] = listBaru.splice(oldIdx, 1);
       listBaru.splice(newIdx, 0, moved);
 
-      // Update lokal dulu agar terasa instan
       const batch = db.batch();
       listBaru.forEach((s, i) => {
         s.urutan = i + 1;
